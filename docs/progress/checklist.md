@@ -220,7 +220,7 @@ Không có UC riêng. Nghiệm thu kỹ thuật tại mục 4.
 
 | UC | Chức năng | Backend / Web / Mobile | Backend đạt | Toàn luồng | GV đạt | GV chưa đạt |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-10 | View System Audit Logs | Bảo / Vĩ / — | PARTIAL | PARTIAL | | |
+| UC-10 | View System Audit Logs | Bảo / Vĩ / — | DONE | DONE | | |
 | UC-28 | Export Contest Analytics Report | DONE; Bình (AI/VERIFY) / Vĩ / — | DONE | DONE | | |
 
 | UC | Tiêu chí nghiệm thu |
