@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   Calendar,
   Film,
-  Images,
   Layers,
   Settings,
   Users,
@@ -113,65 +112,11 @@ export default async function PortalContestOverviewPage({
           <p className="text-xs text-gray-400 mt-1">Mã UUID: {contest.id}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <ContestStatusActions
-            contestId={contest.id}
-            currentStatus={contest.status}
-          />
-          <Link href={`/portal/contests/scoreboard?contestId=${contest.id}`}>
-            <Button variant="outline" size="sm" className="text-xs">
-              <Layers className="w-3.5 h-3.5 mr-1.5" /> Bảng điểm
-            </Button>
-          </Link>
-          {resultsPublished && (
-            <>
-              <Link href={`/contests/${contest.id}/results?from=portal`}>
-                <Button variant="outline" size="sm" className="text-xs">
-                  <Award className="w-3.5 h-3.5 mr-1.5" /> Kết quả chính thức
-                </Button>
-              </Link>
-              <Link href={`/portal/contests/${contest.id}/exhibitions`}>
-                <Button variant="outline" size="sm" className="text-xs">
-                  <Images className="w-3.5 h-3.5 mr-1.5" /> Triển lãm số
-                </Button>
-              </Link>
-            </>
-          )}
-          <Link href={`/portal/contests/${contest.id}/edit`}>
-            <Button variant="outline" size="sm" className="text-xs">
-              <Settings className="w-3.5 h-3.5 mr-1.5" /> Chỉnh sửa cấu hình
-            </Button>
-          </Link>
-          <Link href={`/portal/contests/create?duplicateFrom=${contest.id}`}>
-            <Button variant="outline" size="sm" className="text-xs">
-              <Copy className="w-3.5 h-3.5 mr-1.5" /> Sao chép cấu hình
-            </Button>
-          </Link>
-          <Link href={`/portal/contests/${contest.id}/categories`}>
-            <Button variant="outline" size="sm" className="text-xs">
-              <Layers className="w-3.5 h-3.5 mr-1.5" /> Hạng mục
-            </Button>
-          </Link>
-          <Link href={`/contests/${contest.id}`} target="_blank">
-            <Button variant="outline" size="sm" className="text-xs">
-              <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> Xem trang công
-              khai
-            </Button>
-          </Link>
-          <Link href={`/portal/contests/${contest.id}/submissions`}>
-            <Button
-              size="sm"
-              className="bg-brand-solid hover:bg-brand-hover text-white text-xs"
-            >
-              <Film className="w-3.5 h-3.5 mr-1.5" /> Quản lý bài dự thi
-            </Button>
-          </Link>
-          <Link href="/portal/contests/judging-progress">
-            <Button variant="outline" size="sm" className="text-xs">
-              <ClipboardCheck className="w-3.5 h-3.5" /> Tiến độ chấm thi
-            </Button>
-          </Link>
-        </div>
+        <ContestHeaderActions
+          contestId={contest.id}
+          currentStatus={contest.status}
+          resultsPublished={resultsPublished}
+        />
       </div>
 
       {/* Quick Action Hub */}
