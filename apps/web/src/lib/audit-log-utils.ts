@@ -50,29 +50,35 @@ export const RESOURCE_LABELS: Record<string, string> = {
   MASTERDATA: "Danh mục dùng chung",
 };
 
-function lookupLabel(labels: Record<string, string>, value: string): string {
-  const compact = value
-    .trim()
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "");
+function lookupLabel(
+  labels: Record<string, string>,
+  value: string | null | undefined,
+): string {
+  if (typeof value !== "string") return "—";
+
+  const trimmed = value.trim();
+  if (!trimmed) return "—";
+
+  const compact = trimmed.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (labels[compact]) return labels[compact];
 
-  const parts = value
-    .trim()
+  const parts = trimmed
     .toUpperCase()
     .split(/[^A-Z0-9]+/)
     .filter(Boolean);
   for (const part of parts) {
     if (labels[part]) return labels[part];
   }
-  return value;
+  return trimmed;
 }
 
-export function formatAuditAction(value: string): string {
+export function formatAuditAction(value: string | null | undefined): string {
   return lookupLabel(ACTION_LABELS, value);
 }
 
-export function formatAuditResourceType(value: string): string {
+export function formatAuditResourceType(
+  value: string | null | undefined,
+): string {
   return lookupLabel(RESOURCE_LABELS, value);
 }
 
@@ -137,7 +143,8 @@ export function formatAuditValue(value: unknown): string {
   return text.length > 0 ? text : "—";
 }
 
-export function formatAuditDate(iso: string): string {
+export function formatAuditDate(iso: string | null | undefined): string {
+  if (!iso) return "—";
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? iso : date.toLocaleString("vi-VN");
 }

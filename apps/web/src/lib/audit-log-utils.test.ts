@@ -82,6 +82,8 @@ describe("FPC-126 Audit Log Utils", () => {
     const iso = "2026-11-27T00:00:00Z";
     expect(formatAuditDate(iso)).toBe(new Date(iso).toLocaleString("vi-VN"));
     expect(formatAuditDate("not-a-date")).toBe("not-a-date");
+    expect(formatAuditDate(null)).toBe("—");
+    expect(formatAuditDate(undefined)).toBe("—");
   });
 
   test("label helpers map common values and keep unknown API values", () => {
@@ -91,5 +93,14 @@ describe("FPC-126 Audit Log Utils", () => {
     );
     expect(formatAuditAction("CUSTOM_ACTION")).toBe("CUSTOM_ACTION");
     expect(formatAuditResourceType("UnknownResource")).toBe("UnknownResource");
+  });
+
+  test("label helpers handle missing API values", () => {
+    expect(formatAuditAction(null)).toBe("—");
+    expect(formatAuditAction(undefined)).toBe("—");
+    expect(formatAuditAction("   ")).toBe("—");
+    expect(formatAuditResourceType(null)).toBe("—");
+    expect(formatAuditResourceType(undefined)).toBe("—");
+    expect(formatAuditResourceType("   ")).toBe("—");
   });
 });
