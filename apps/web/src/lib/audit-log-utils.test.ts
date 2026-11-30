@@ -15,7 +15,6 @@ describe("FPC-126 Audit Log Utils", () => {
         actorId: "  user-1  ",
         action: "  CREATE ",
         resourceType: " contest ",
-        resourceId: " c-1 ",
         search: "  abc  ",
         from: " 2026-11-01 ",
         to: " 2026-11-27 ",
@@ -26,7 +25,6 @@ describe("FPC-126 Audit Log Utils", () => {
       actorId: "user-1",
       action: "CREATE",
       resourceType: "contest",
-      resourceId: "c-1",
       search: "abc",
       from: "2026-11-01",
       to: "2026-11-27",
@@ -88,9 +86,15 @@ describe("FPC-126 Audit Log Utils", () => {
 
   test("label helpers map common values and keep unknown API values", () => {
     expect(formatAuditAction("SUBMISSION_APPROVED")).toBe("Phê duyệt");
+    expect(formatAuditAction("INSERT")).toBe("Tạo mới");
+    expect(formatAuditAction("ACCOUNT_ROLE_CHANGED")).toBe("Đổi vai trò");
     expect(formatAuditResourceType("ai_verification_log")).toBe(
       "Nhật ký kiểm tra AI",
     );
+    expect(formatAuditResourceType("submission_moderation_logs")).toBe(
+      "Nhật ký kiểm duyệt",
+    );
+    expect(formatAuditResourceType("contests")).toBe("Cuộc thi");
     expect(formatAuditAction("CUSTOM_ACTION")).toBe("CUSTOM_ACTION");
     expect(formatAuditResourceType("UnknownResource")).toBe("UnknownResource");
   });

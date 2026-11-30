@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/table";
 import { getAuditLogErrorMessage, getAuditLogs } from "@/lib/audit-log-api";
 import {
+  AUDIT_RESOURCE_TYPE_OPTIONS,
   formatAuditAction,
   formatAuditDate,
   formatAuditResourceType,
@@ -46,7 +47,6 @@ type FilterState = {
   actorId: string;
   action: string;
   resourceType: string;
-  resourceId: string;
   search: string;
   from: string;
   to: string;
@@ -56,7 +56,6 @@ const EMPTY_FILTERS: FilterState = {
   actorId: "",
   action: "",
   resourceType: "",
-  resourceId: "",
   search: "",
   from: "",
   to: "",
@@ -213,17 +212,6 @@ export default function AuditLogClient() {
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="audit-resource-id">Resource ID</Label>
-              <Input
-                id="audit-resource-id"
-                value={filters.resourceId}
-                placeholder="ID đối tượng"
-                onChange={(event) =>
-                  updateFilter("resourceId", event.target.value)
-                }
-              />
-            </div>
-            <div className="space-y-1">
               <Label htmlFor="audit-action">Hành động</Label>
               <Input
                 id="audit-action"
@@ -234,14 +222,20 @@ export default function AuditLogClient() {
             </div>
             <div className="space-y-1">
               <Label htmlFor="audit-resource-type">Loại đối tượng</Label>
-              <Input
+              <select
                 id="audit-resource-type"
                 value={filters.resourceType}
-                placeholder="Ví dụ: SUBMISSION"
+                className="h-8 w-full rounded-lg border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
                 onChange={(event) =>
                   updateFilter("resourceType", event.target.value)
                 }
-              />
+              >
+                {AUDIT_RESOURCE_TYPE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="space-y-1">
               <Label htmlFor="audit-from">Từ ngày</Label>

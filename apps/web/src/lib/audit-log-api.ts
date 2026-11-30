@@ -31,6 +31,31 @@ function firstString(...values: unknown[]): string | undefined {
   return undefined;
 }
 
+function toStartOfDayIso(value: string | undefined): string | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? value : date.toISOString();
+}
+
+function toEndOfDayIso(value: string | undefined): string | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(`${value}T23:59:59.999`);
+  return Number.isNaN(date.getTime()) ? value : date.toISOString();
+}
+
+export function buildAuditLogParams(query: AuditLogQuery) {
+  return {
+    actorId: query.actorId,
+    action: query.action,
+    entityType: query.resourceType,
+    search: query.search,
+    from: toStartOfDayIso(query.from),
+    to: toEndOfDayIso(query.to),
+    page: query.page,
+    limit: query.limit,
+  };
+}
+
 export function normalizeAuditLogItem(raw: unknown): AuditLogEntry | null {
   const item = asRecord(raw);
   if (!item) return null;
@@ -100,17 +125,7 @@ export async function getAuditLogs(
   signal?: AbortSignal,
 ): Promise<AuditLogPage> {
   const response = await http.get(AUDIT_LOGS_ENDPOINT, {
-    params: {
-      actorId: query.actorId,
-      action: query.action,
-      resourceType: query.resourceType,
-      resourceId: query.resourceId,
-      search: query.search,
-      from: query.from,
-      to: query.to,
-      page: query.page,
-      limit: query.limit,
-    },
+    params: buildAuditLogParams(query),
     signal,
   });
   const data = response.data?.data ?? response.data;

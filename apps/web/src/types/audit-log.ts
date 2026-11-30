@@ -17,7 +17,6 @@ export type AuditLogQuery = {
   actorId?: string;
   action?: string;
   resourceType?: string;
-  resourceId?: string;
   search?: string;
   from?: string;
   to?: string;

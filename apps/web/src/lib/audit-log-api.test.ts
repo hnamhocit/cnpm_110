@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
 import {
+  buildAuditLogParams,
   normalizeAuditLogItem,
   unwrapAuditLogPage,
 } from "@/lib/audit-log-api";
@@ -101,5 +102,37 @@ describe("audit-log-api normalization", () => {
 
     expect(page.items).toHaveLength(1);
     expect(page).toMatchObject({ page: 2, limit: 10, total: 1, totalPages: 1 });
+  });
+
+  it("builds backend query params with entityType and inclusive date bounds", () => {
+    const params = buildAuditLogParams({
+      resourceType: "submissions",
+      from: "2026-11-01",
+      to: "2026-11-27",
+      page: 2,
+      limit: 20,
+    });
+
+    expect(params.entityType).toBe("submissions");
+    expect(params.from).toBe(new Date("2026-11-01T00:00:00").toISOString());
+    expect(params.to).toBe(
+      new Date("2026-11-27T23:59:59.999").toISOString(),
+    );
+    expect(params).not.toHaveProperty("resourceType");
+    expect(params).not.toHaveProperty("resourceId");
+  });
+
+  it("keeps ISO timestamps unchanged when building query params", () => {
+    const from = "2026-11-01T00:00:00.000Z";
+    const to = "2026-11-27T23:59:59.999Z";
+    const params = buildAuditLogParams({
+      from,
+      to,
+      page: 1,
+      limit: 20,
+    });
+
+    expect(params.from).toBe(from);
+    expect(params.to).toBe(to);
   });
 });

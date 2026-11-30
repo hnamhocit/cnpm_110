@@ -1,8 +1,15 @@
 import type { AuditLogQuery } from "@/types/audit-log";
 
 export const ACTION_LABELS: Record<string, string> = {
+  INSERT: "Tạo mới",
   CREATE: "Tạo mới",
   CREATED: "Tạo mới",
+  ACCOUNT_CREATED: "Tạo tài khoản",
+  ACCOUNT_STATUS: "Đổi trạng thái tài khoản",
+  ACCOUNT_ROLE_CHANGED: "Đổi vai trò",
+  PASSWORD_CHANGED: "Đổi mật khẩu",
+  PASSWORD_RESET: "Đặt lại mật khẩu",
+  PROFILE_UPDATED: "Cập nhật hồ sơ",
   UPDATE: "Cập nhật",
   UPDATED: "Cập nhật",
   DELETE: "Xóa",
@@ -10,10 +17,14 @@ export const ACTION_LABELS: Record<string, string> = {
   SOFTDELETE: "Xóa mềm",
   APPROVE: "Phê duyệt",
   APPROVED: "Phê duyệt",
+  APPROVE_FOR_JUDGING: "Duyệt vào chấm",
   REJECT: "Từ chối",
   REJECTED: "Từ chối",
   DISQUALIFY: "Loại bài",
   DISQUALIFIED: "Loại bài",
+  REQUEST_PROOF: "Yêu cầu đối chứng",
+  VERIFY_PROOF: "Xác minh đối chứng",
+  OVERRIDE_AI_FLAG: "Ghi đè cảnh báo AI",
   FINALIZE: "Chốt",
   FINALIZED: "Chốt",
   PUBLISH: "Công bố",
@@ -33,22 +44,50 @@ export const ACTION_LABELS: Record<string, string> = {
 };
 
 export const RESOURCE_LABELS: Record<string, string> = {
+  CONTESTS: "Cuộc thi",
   CONTEST: "Cuộc thi",
+  CATEGORIES: "Hạng mục",
   CATEGORY: "Hạng mục",
+  SCORINGCRITERIA: "Tiêu chí",
   CRITERIA: "Tiêu chí",
+  JUDGINGROUNDS: "Vòng chấm",
   JUDGINGROUND: "Vòng chấm",
+  SUBMISSIONS: "Bài dự thi",
   SUBMISSION: "Bài dự thi",
+  SUBMISSIONMODERATIONLOGS: "Nhật ký kiểm duyệt",
   MODERATIONLOG: "Nhật ký kiểm duyệt",
+  SUBMISSIONAIANALYSES: "Nhật ký kiểm tra AI",
   AIVERIFICATIONLOG: "Nhật ký kiểm tra AI",
+  EVALUATIONS: "Đánh giá của giám khảo",
   JUDGEEVALUATION: "Đánh giá của giám khảo",
+  EVALUATIONSCORES: "Điểm đánh giá",
   EVALUATIONSCORE: "Điểm đánh giá",
+  CONTESTPUBLICATIONS: "Công bố cuộc thi",
   CONTESTPUBLICATION: "Công bố cuộc thi",
+  EXHIBITIONIMAGES: "Ảnh triển lãm",
   EXHIBITIONIMAGE: "Ảnh triển lãm",
   AWARD: "Giải thưởng",
   USER: "Người dùng",
   ROLE: "Vai trò",
   MASTERDATA: "Danh mục dùng chung",
 };
+
+export const AUDIT_RESOURCE_TYPE_OPTIONS = [
+  { value: "", label: "Tất cả" },
+  { value: "contests", label: "Cuộc thi" },
+  { value: "categories", label: "Hạng mục" },
+  { value: "scoring_criteria", label: "Tiêu chí" },
+  { value: "judging_rounds", label: "Vòng chấm" },
+  { value: "submissions", label: "Bài dự thi (hệ thống)" },
+  { value: "submission_moderation_logs", label: "Nhật ký kiểm duyệt" },
+  { value: "submission_ai_analyses", label: "Nhật ký kiểm tra AI" },
+  { value: "evaluations", label: "Đánh giá của giám khảo" },
+  { value: "evaluation_scores", label: "Điểm đánh giá" },
+  { value: "contest_publications", label: "Công bố cuộc thi" },
+  { value: "exhibition_images", label: "Ảnh triển lãm" },
+  { value: "User", label: "Người dùng" },
+  { value: "Submission", label: "Kiểm duyệt bài" },
+] as const;
 
 function lookupLabel(
   labels: Record<string, string>,
@@ -59,13 +98,13 @@ function lookupLabel(
   const trimmed = value.trim();
   if (!trimmed) return "—";
 
-  const compact = trimmed.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const upper = trimmed.toUpperCase();
+  if (labels[upper]) return labels[upper];
+
+  const compact = upper.replace(/[^A-Z0-9]/g, "");
   if (labels[compact]) return labels[compact];
 
-  const parts = trimmed
-    .toUpperCase()
-    .split(/[^A-Z0-9]+/)
-    .filter(Boolean);
+  const parts = upper.split(/[^A-Z0-9]+/).filter(Boolean);
   for (const part of parts) {
     if (labels[part]) return labels[part];
   }
@@ -110,7 +149,6 @@ export function normalizeAuditQuery(
   const actorId = trimValue(input.actorId);
   const action = trimValue(input.action);
   const resourceType = trimValue(input.resourceType);
-  const resourceId = trimValue(input.resourceId);
   const search = trimValue(input.search);
   const from = trimValue(input.from);
   const to = trimValue(input.to);
@@ -118,7 +156,6 @@ export function normalizeAuditQuery(
   if (actorId) query.actorId = actorId;
   if (action) query.action = action;
   if (resourceType) query.resourceType = resourceType;
-  if (resourceId) query.resourceId = resourceId;
   if (search) query.search = search;
 
   if (!validateAuditDateRange(from ?? "", to ?? "")) {
