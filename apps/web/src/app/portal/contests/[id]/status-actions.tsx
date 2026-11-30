@@ -59,39 +59,39 @@ export function ContestStatusActions({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex items-center gap-2">
       {status === "draft" && (
         <Button
-          size="sm"
+          size="default"
           className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm"
           onClick={() => handleUpdateStatus("OPEN")}
           disabled={loading}
         >
           <Play className="w-3.5 h-3.5 mr-1" />
-          {loading ? "Đang xử lý..." : "Mở nộp bài (Kích hoạt OPEN)"}
+          {loading ? "Đang xử lý..." : "Mở nộp bài"}
         </Button>
       )}
 
       {isJudging && (
         <Button
-          size="sm"
+          size="default"
           className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm"
           onClick={() => setPublishOpen(true)}
         >
           <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-          Chốt & công bố kết quả
+          Công bố kết quả
         </Button>
       )}
 
       {isPublished && (
         <Button
-          size="sm"
+          size="default"
           variant="outline"
           className="border-emerald-200 text-emerald-700 text-xs font-semibold"
           disabled
         >
           <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-          Đã công bố (khóa)
+          Đã công bố
         </Button>
       )}
 

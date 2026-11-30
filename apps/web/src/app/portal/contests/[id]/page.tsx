@@ -1,10 +1,6 @@
 import {
   ArrowLeft,
-  Award,
   Calendar,
-  ClipboardCheck,
-  Copy,
-  ExternalLink,
   Film,
   Images,
   Layers,
@@ -13,7 +9,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -23,7 +18,7 @@ import {
 } from "@/components/ui/card";
 import { formatContestDate } from "@/lib/contest-utils";
 import { API_INTERNAL_URL } from "@/lib/server-api";
-import { ContestStatusActions } from "./status-actions";
+import { ContestHeaderActions } from "./header-actions";
 
 type ContestDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -98,8 +93,8 @@ export default async function PortalContestOverviewPage({
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* Navigation Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-5">
-        <div>
+      <div className="flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <Link
             href="/portal/contests"
             className="inline-flex items-center text-xs text-gray-500 hover:text-black mb-2"
@@ -107,16 +102,14 @@ export default async function PortalContestOverviewPage({
             <ArrowLeft className="w-3.5 h-3.5 mr-1" /> Quay lại danh sách cuộc
             thi
           </Link>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-              {contest.name}
-            </h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 break-words">
+            {contest.name}
             <span
-              className={`px-2.5 py-0.5 text-xs rounded-full font-semibold border ${statusBadgeClass}`}
+              className={`ml-2 inline-flex align-middle whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadgeClass}`}
             >
               {status.toUpperCase()}
             </span>
-          </div>
+          </h1>
           <p className="text-xs text-gray-400 mt-1">Mã UUID: {contest.id}</p>
         </div>
 
