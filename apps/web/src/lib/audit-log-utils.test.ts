@@ -15,7 +15,6 @@ describe("FPC-126 Audit Log Utils", () => {
         actorId: "  user-1  ",
         action: "  CREATE ",
         resourceType: " contest ",
-        resourceId: " c-1 ",
         search: "  abc  ",
         from: " 2026-11-01 ",
         to: " 2026-11-27 ",
@@ -26,7 +25,6 @@ describe("FPC-126 Audit Log Utils", () => {
       actorId: "user-1",
       action: "CREATE",
       resourceType: "contest",
-      resourceId: "c-1",
       search: "abc",
       from: "2026-11-01",
       to: "2026-11-27",
@@ -82,14 +80,31 @@ describe("FPC-126 Audit Log Utils", () => {
     const iso = "2026-11-27T00:00:00Z";
     expect(formatAuditDate(iso)).toBe(new Date(iso).toLocaleString("vi-VN"));
     expect(formatAuditDate("not-a-date")).toBe("not-a-date");
+    expect(formatAuditDate(null)).toBe("—");
+    expect(formatAuditDate(undefined)).toBe("—");
   });
 
   test("label helpers map common values and keep unknown API values", () => {
     expect(formatAuditAction("SUBMISSION_APPROVED")).toBe("Phê duyệt");
+    expect(formatAuditAction("INSERT")).toBe("Tạo mới");
+    expect(formatAuditAction("ACCOUNT_ROLE_CHANGED")).toBe("Đổi vai trò");
     expect(formatAuditResourceType("ai_verification_log")).toBe(
       "Nhật ký kiểm tra AI",
     );
+    expect(formatAuditResourceType("submission_moderation_logs")).toBe(
+      "Nhật ký kiểm duyệt",
+    );
+    expect(formatAuditResourceType("contests")).toBe("Cuộc thi");
     expect(formatAuditAction("CUSTOM_ACTION")).toBe("CUSTOM_ACTION");
     expect(formatAuditResourceType("UnknownResource")).toBe("UnknownResource");
+  });
+
+  test("label helpers handle missing API values", () => {
+    expect(formatAuditAction(null)).toBe("—");
+    expect(formatAuditAction(undefined)).toBe("—");
+    expect(formatAuditAction("   ")).toBe("—");
+    expect(formatAuditResourceType(null)).toBe("—");
+    expect(formatAuditResourceType(undefined)).toBe("—");
+    expect(formatAuditResourceType("   ")).toBe("—");
   });
 });
