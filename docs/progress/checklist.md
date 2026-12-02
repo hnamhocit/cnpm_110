@@ -6,23 +6,23 @@
 
 | Phạm vi | DONE | PARTIAL | TODO |
 | --- | ---: | ---: | ---: |
-| Backend | 34/43 (79,1%) | 9 | 0 |
-| Toàn luồng | 25/43 (58,1%) | 18 | 0 |
+| Backend | 37/43 (86,0%) | 6 | 0 |
+| Toàn luồng | 37/43 (86,0%) | 6 | 0 |
 
 DONE Backend không đồng nghĩa DONE toàn luồng. Số liệu UC lấy từ 43 hàng nghiệm thu bên dưới; chưa phải kết quả giảng viên xác nhận. Theo xác nhận trưởng nhóm ngày 02/12/2026, tiến độ task cá nhân Sprint 5 là 54/54 DONE; FPC-133 (nghiệm thu tích hợp) được theo dõi riêng.
 
 | FR | Nhóm chức năng theo SRS | Backend đạt | Toàn luồng đạt |
 | --- | --- | ---: | ---: |
 | FR-01 | Xác thực và kiểm soát truy cập | 5/5 | 5/5 |
-| FR-02 | Quản trị hệ thống và danh mục dữ liệu | 4/5 | 1/5 |
-| FR-03 | Lập kế hoạch và cấu hình cuộc thi | 5/5 | 1/5 |
-| FR-04 | Phân công giám khảo và đăng ký | 3/3 | 3/3 |
-| FR-05 | Quản lý cuộn phim và frame | 2/2 | 0/2 |
-| FR-06 | Nộp bài và theo dõi | 3/4 | 2/4 |
-| FR-07 | Xác minh và kiểm duyệt bài | 4/4 | 2/4 |
+| FR-02 | Quản trị hệ thống và danh mục dữ liệu | 5/5 | 5/5 |
+| FR-03 | Lập kế hoạch và cấu hình cuộc thi | 5/5 | 5/5 |
+| FR-04 | Phân công giám khảo và đăng ký | 1/3 | 1/3 |
+| FR-05 | Quản lý cuộn phim và frame | 1/2 | 1/2 |
+| FR-06 | Nộp bài và theo dõi | 3/4 | 3/4 |
+| FR-07 | Xác minh và kiểm duyệt bài | 4/4 | 4/4 |
 | FR-08 | AI hỗ trợ xác minh và phân tích | 1/3 | 1/3 |
-| FR-09 | Chấm và đánh giá | 2/7 | 7/7 |
-| FR-10 | Công bố kết quả và kho lưu trữ | 5/5 | 3/5 |
+| FR-09 | Chấm và đánh giá | 7/7 | 7/7 |
+| FR-10 | Công bố kết quả và kho lưu trữ | 5/5 | 5/5 |
 
 ## 2. Báo cáo đóng góp 6 thành viên
 
@@ -84,9 +84,9 @@ Cột Backend/Web/Mobile là người phụ trách theo Sprint 5; riêng UC đã
 
 | UC | Chức năng | Backend / Web / Mobile | Backend đạt | Toàn luồng | GV đạt | GV chưa đạt |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-06 | Manage Film Stock & Format Catalog | Bảo / Vĩ / Bảo (INT) | DONE | PARTIAL | | |
-| UC-07 | Manage Camera & Lens Catalog | Bảo / Vĩ / Bảo (INT) | DONE | PARTIAL | | |
-| UC-08 | Manage Film Lab Directory | Bảo / Vĩ / Bảo (INT) | DONE | PARTIAL | | |
+| UC-06 | Manage Film Stock & Format Catalog | Bảo / Vĩ / Bảo (INT) | DONE | DONE | | |
+| UC-07 | Manage Camera & Lens Catalog | Bảo / Vĩ / Bảo (INT) | DONE | DONE | | |
+| UC-08 | Manage Film Lab Directory | Bảo / Vĩ / Bảo (INT) | DONE | DONE | | |
 
 | UC | Tiêu chí nghiệm thu |
 | --- | --- |
@@ -98,14 +98,14 @@ Cột Backend/Web/Mobile là người phụ trách theo Sprint 5; riêng UC đã
 
 | UC | Chức năng | Backend / Web / Mobile | Backend đạt | Toàn luồng | GV đạt | GV chưa đạt |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-11 | Create / Duplicate Contest | Nam / Vĩ / — | DONE | PARTIAL | | |
-| UC-12 | Update Contest Configuration | Nam / Vĩ / — | DONE | PARTIAL | | |
-| UC-13 | Manage Contest Categories | Nam / Vĩ / — | DONE | PARTIAL | | |
-| UC-14 | Configure Judging Criteria | Nam / Vĩ / — | DONE | PARTIAL | | |
+| UC-11 | Create / Duplicate Contest | Nam / Vĩ / — | DONE | DONE | | |
+| UC-12 | Update Contest Configuration | Nam / Vĩ / — | DONE | DONE | | |
+| UC-13 | Manage Contest Categories | Nam / Vĩ / — | DONE | DONE | | |
+| UC-14 | Configure Judging Criteria | Nam / Vĩ / — | DONE | DONE | | |
 | UC-15 | Manage Judging Rounds | Nam / Nhân / — | DONE | DONE | | |
 | UC-16 | Assign Judges to Categories | Nam / Nhân / — | DONE | DONE | | |
-| UC-17 | View Participant Registrations | Dương / Nhân / — | DONE | DONE | | |
-| UC-34 | Browse & Register for Contests | Dương / Dương / Dương | DONE | DONE | | |
+| UC-17 | View Participant Registrations | Dương / Nhân / — | PARTIAL | PARTIAL | | |
+| UC-34 | Browse & Register for Contests | Dương / Dương / Dương | PARTIAL | PARTIAL | | |
 
 | UC | Tiêu chí nghiệm thu |
 | --- | --- |
@@ -122,8 +122,8 @@ Cột Backend/Web/Mobile là người phụ trách theo Sprint 5; riêng UC đã
 
 | UC | Chức năng | Backend / Web / Mobile | Backend đạt | Toàn luồng | GV đạt | GV chưa đạt |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-35 | Manage Film Roll Log | Bảo / Bảo* / Bảo | DONE | PARTIAL | | |
-| UC-36 | Manage Frame Metadata | Bảo / Bảo* / Bảo | DONE | PARTIAL | | |
+| UC-35 | Manage Film Roll Log | Bảo / Bảo* / Bảo | DONE | DONE | | |
+| UC-36 | Manage Frame Metadata | Bảo / Bảo* / Bảo | PARTIAL | PARTIAL | | |
 
 | UC | Tiêu chí nghiệm thu |
 | --- | --- |
@@ -135,11 +135,11 @@ Cột Backend/Web/Mobile là người phụ trách theo Sprint 5; riêng UC đã
 | UC | Chức năng | Backend / Web / Mobile | Backend đạt | Toàn luồng | GV đạt | GV chưa đạt |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-18 | View Submission Queue | Nam / Vĩ / — | DONE | DONE | | |
-| UC-21 | Request Negative / Contact Sheet Proof | Nam / Vĩ / Bảo (INT) | DONE | PARTIAL | | |
-| UC-22 | Verify & Approve Submission | Nam / Vĩ / — | DONE | PARTIAL | | |
+| UC-21 | Request Negative / Contact Sheet Proof | Nam / Vĩ / Bảo (INT) | DONE | DONE | | |
+| UC-22 | Verify & Approve Submission | Nam / Vĩ / — | DONE | DONE | | |
 | UC-23 | Disqualify / Reject Submission | Nam / Vĩ / — | DONE | DONE | | |
 | UC-37 | Submit Film Photograph | Dương / Dương* / Dương | PARTIAL | PARTIAL | | |
-| UC-38 | Upload Negative / Contact Sheet Proof | Bảo / Bảo* / Bảo | DONE | PARTIAL | | |
+| UC-38 | Upload Negative / Contact Sheet Proof | Bảo / Bảo* / Bảo | DONE | DONE | | |
 | UC-39 | Edit / Withdraw Submission | Dương / Dương / Dương | DONE | DONE | | |
 | UC-40 | Track Submission Status | Nam hỗ trợ; chủ API chưa xác minh / Chưa xác minh / Dương | DONE | DONE | | |
 
@@ -158,7 +158,7 @@ Cột Backend/Web/Mobile là người phụ trách theo Sprint 5; riêng UC đã
 
 | UC | Chức năng | Backend / Web / Mobile | Backend đạt | Toàn luồng | GV đạt | GV chưa đạt |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-09 | Configure AI Thresholds | Bình / Vĩ / — | PARTIAL | PARTIAL | | |
+| UC-09 | Configure AI Thresholds | Bình / Vĩ / — | DONE | DONE | | |
 | UC-19 | Trigger AI Verification Scan | Bình / Vĩ / — | PARTIAL | PARTIAL | | |
 | UC-20 | Review AI Flagged Submissions | Bình / Vĩ / — | PARTIAL | PARTIAL | | |
 
@@ -173,12 +173,12 @@ Cột Backend/Web/Mobile là người phụ trách theo Sprint 5; riêng UC đã
 | UC | Chức năng | Backend / Web / Mobile | Backend đạt | Toàn luồng | GV đạt | GV chưa đạt |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-24 | Monitor Judging Progress | Bình / Nhân / — | DONE | DONE | | |
-| UC-25 | Finalize Judging Round | Bình / Nhân / — | PARTIAL | DONE | | |
-| UC-29 | View Assigned Submissions | Bình / Nhân / — | PARTIAL | DONE | | |
+| UC-25 | Finalize Judging Round | Bình / Nhân / — | DONE | DONE | | |
+| UC-29 | View Assigned Submissions | Bình / Nhân / — | DONE | DONE | | |
 | UC-30 | Inspect High-Res Image & Film Metadata | DONE (chủ API chưa xác minh) / Nhân / — | DONE | DONE | | |
-| UC-31 | Score & Comment on Submission | Bình / Nhân / — | PARTIAL | DONE | | |
-| UC-32 | Update Evaluation Score | Bình / Nhân / — | PARTIAL | DONE | | |
-| UC-33 | Lock & Confirm Final Evaluations | Bình / Nhân / — | PARTIAL | DONE | | |
+| UC-31 | Score & Comment on Submission | Bình / Nhân / — | DONE | DONE | | |
+| UC-32 | Update Evaluation Score | Bình / Nhân / — | DONE | DONE | | |
+| UC-33 | Lock & Confirm Final Evaluations | Bình / Nhân / — | DONE | DONE | | |
 
 | UC | Tiêu chí nghiệm thu |
 | --- | --- |
@@ -194,10 +194,10 @@ Cột Backend/Web/Mobile là người phụ trách theo Sprint 5; riêng UC đã
 
 | UC | Chức năng | Backend / Web / Mobile | Backend đạt | Toàn luồng | GV đạt | GV chưa đạt |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-26 | Approve & Publish Results | Nam / Vĩ / — | DONE | PARTIAL | | |
+| UC-26 | Approve & Publish Results | Nam / Vĩ / — | DONE | DONE | | |
 | UC-27 | Manage Digital Archive & Exhibition | Nam / Vĩ / — | DONE | DONE | | |
 | UC-41 | View Contest Results & Judge Feedback | Nam / Dương / Dương | DONE | DONE | | |
-| UC-42 | Manage Personal Film Portfolio | Bảo / Bảo* / Bảo | DONE | PARTIAL | | |
+| UC-42 | Manage Personal Film Portfolio | Bảo / Bảo* / Bảo | DONE | DONE | | |
 | UC-43 | Explore Digital Archive & Gallery | Dương / Nhân / Dương | DONE | DONE | | |
 
 | UC | Tiêu chí nghiệm thu |
@@ -313,31 +313,3 @@ Theo Module 01, access token 15 phút và refresh token 7 ngày. Hai route BFF `
 - Ảnh tái sử dụng file fixture JPEG local, đã đọc lại qua storage service và xác minh cạnh ngắn ≥2000 px. File đối chứng dùng lại ảnh fixture để mô phỏng trạng thái verified; không phải âm bản/contact sheet thật. Moderation log và mô tả cuộc thi ghi rõ giới hạn này. Không chạy AI hay khẳng định xác minh tác phẩm thực tế.
 - Khởi động R1 qua `startJudgingRound` thật; `getAssignedSubmissions` trả năm bài cho mỗi Judge. Chạy seed lần hai vẫn năm bài, giữ tiến độ. Kiểm tra trực tiếp DB ngày 27/11: năm Participant, năm proof verified, hai assignment mỗi vòng, R1 started/unlocked, R2 unstarted/unlocked. Ngày 02/12 xác nhận schema vẫn có bảng registration/frame và cột logbook; fixture không còn trong DB. TypeScript API đạt.
 - Phát hiện schema code chưa có migration cho `contest_registrations`/`frame_logs` và film logbook mới. Migration `0008_salty_human_cannonball.sql` đã áp dụng thành công trên database cấu hình ngày 27/11: giữ tên phim/ISO cũ bằng rename, điền ISO thực tế từ ISO cũ và ngày load còn thiếu từ ngày tạo UTC, thêm các bảng/cột/index/FK. Không xóa bản ghi. Seed acceptance đã cập nhật theo schema film roll mới để TypeScript đạt. Kiểm tra bổ sung ngày 02/12 trên đúng database `cinegen_demo`: bảng registration/frame và cột logbook tồn tại; fixture demo chấm thi hiện không có (0 đăng ký/0 submission cho ID fixture).
-
-### UC-16 · Tên giám khảo trong phân công — 27/11/2026
-
-Xác định phạm vi: backend Nam (commit `7157fd0`, Hoang Nam, FPC-085); Web Nhân (commit `5e49e4d`, XDamDaddyX, FPC-86; khớp bảng phân công Sprint 5). Web Judges gọi API thật để lấy cuộc thi, hạng mục, vòng và phân công; POST phân công thật. Không dùng mock trong trang này. `—`, UUID hạng mục và `ASSIGNED` là các giá trị dự phòng ở UI; lỗi tải bị biến thành danh sách rỗng. UI vẫn yêu cầu nhập Judge UUID, không đọc trạng thái vòng để vô hiệu hóa phân công.
-
-Theo yêu cầu chỉ sửa backend của Nam: bổ sung `judgeName`, `judgeEmail`, `categoryName` từ DB vào GET phân công theo vòng, giữ các ID cũ, cập nhật hợp đồng Module 09/OpenAPI bằng DTO `RoundJudgeDetails` cho GET. Không thay đổi POST hoặc Web; không bỏ khóa phân công sau khi mở vòng. Liên hệ UC-16, BR-02/20/21; tên/email chỉ trả qua route Organizer sở hữu cuộc thi, không qua DTO Judge ẩn danh.
-
-Xác minh trên DB cấu hình trong `.env`: service trả đủ hai giám khảo với tên/email/hạng mục ở cả R1/R2; Organizer khác bị 403. TypeScript API đạt. Chưa kiểm tra lại trình duyệt hoặc response HTTP từ process API đang chạy của người dùng.
-
-### Portal contest list and navigation — 2026-11-28
-- UC-11/12/15/17/24; BR-02/08: display existing contest DTO fields in a responsive, horizontally scrollable table with registration, submission, judging and publication milestones, code/theme where present, Vietnamese statuses and shared shadcn buttons. No business rules or API changes.
-- Group contest list, judges, rounds, registrations and judging progress under a keyboard-accessible expandable menu; only the selected child has aria-current and active styling.
-- Add API pagination and explicitly page-scoped name/code/theme search and normalized status filter.
-- Validation: 18 existing contest utility/config tests pass; targeted Biome passes. Full web TypeScript check blocked by three pre-existing fetch mock casts missing Bun fetch.preconnect in src/lib/refresh-session.test.ts. Browser visual verification not performed.
-
-- Portal status filter follow-up: replace native select with existing shared shadcn/Radix DropdownMenu radio items and Button trigger; preserve filter behavior and keyboard selection. Targeted Biome check passes.
-
-
-### Shared client user session — 2026-11-28
-- UC-01/03/05, BR-02/04: activate existing Zustand user store for Header, Navbar, Sidebar, contest pages, reports, users and master-data role lookup; one shared in-flight /api/auth/me request and five-minute memory cache, including anonymous state. Revalidate on consumer mount/window focus after cache expiry. No persistent user storage.
-- Invalidate user on login, logout and unrecoverable API 401; refresh after profile save. Revision guard prevents in-flight responses from restoring a signed-out user. Backend authorization remains authoritative.
-- Validation: 9 session/store and portal auth tests pass, covering concurrent fetch deduplication, navigation cache reuse, logout race, expiry/401 and transient retry. TypeScript reports only the existing three fetch.preconnect mock errors in refresh-session.test.ts. Broader Biome still reports existing accessibility/dependency issues in touched legacy forms/pages; core session store/hook passes. Browser network verification not performed.
-
-- Portal account menu readability (UC-03, BR-02): show user name as primary trigger text, Vietnamese role beneath, name-based avatar initials, and readable name/email/role in the dropdown. Remove assumed Organizer identity while user loads. Shared UI components retained. Targeted Biome passes; no browser visual verification.
-
-- Develop integration: preserve upstream duplicate-contest action and submission navigation within the collapsed contest group. Post-merge: 27 tests pass and changed UI components pass Biome. Upstream fixes the old refresh-session test casts; full TypeScript now reports upstream judging-progress references to missing judgeEmail/progressPercent on JudgeProgressItem.
-
-- UC-24 judging progress TypeScript follow-up: declare optional judgeEmail/progressPercent fields used by the reminder composer; calculate percentage from scored/assigned counts when omitted. Current progress API omits email, so composer recipient remains blank for manual entry. No API change. Web check-types passes, 14 judging-progress tests pass, targeted Biome passes.
