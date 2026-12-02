@@ -7,6 +7,7 @@ import {
   Copy,
   ExternalLink,
   Film,
+  Images,
   Layers,
   Settings,
   Settings2,
@@ -63,11 +64,18 @@ export function ContestHeaderActions({
             </Link>
           </DropdownMenuItem>
           {resultsPublished && (
-            <DropdownMenuItem asChild>
-              <Link href={`/contests/${contestId}/results?from=portal`}>
-                <Award /> Kết quả chính thức
-              </Link>
-            </DropdownMenuItem>
+            <>
+              <DropdownMenuItem asChild>
+                <Link href={`/contests/${contestId}/results?from=portal`}>
+                  <Award /> Kết quả chính thức
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href={`/portal/contests/${contestId}/exhibitions`}>
+                  <Images /> Triển lãm số
+                </Link>
+              </DropdownMenuItem>
+            </>
           )}
 
           <DropdownMenuSeparator />

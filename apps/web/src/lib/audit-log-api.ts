@@ -24,9 +24,69 @@ function firstNumber(...values: unknown[]): number | undefined {
   return undefined;
 }
 
-function unwrapPage(body: unknown, query: AuditLogQuery): AuditLogPage {
+function firstString(...values: unknown[]): string | undefined {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return undefined;
+}
+
+function toStartOfDayIso(value: string | undefined): string | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? value : date.toISOString();
+}
+
+function toEndOfDayIso(value: string | undefined): string | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(`${value}T23:59:59.999`);
+  return Number.isNaN(date.getTime()) ? value : date.toISOString();
+}
+
+export function buildAuditLogParams(query: AuditLogQuery) {
+  return {
+    actorId: query.actorId,
+    action: query.action,
+    entityType: query.resourceType,
+    search: query.search,
+    from: toStartOfDayIso(query.from),
+    to: toEndOfDayIso(query.to),
+    page: query.page,
+    limit: query.limit,
+  };
+}
+
+export function normalizeAuditLogItem(raw: unknown): AuditLogEntry | null {
+  const item = asRecord(raw);
+  if (!item) return null;
+
+  const id = firstString(item.id);
+  if (!id) return null;
+
+  return {
+    id,
+    actorId: firstString(item.actorId) ?? null,
+    actorName: firstString(item.actorName) ?? null,
+    actorEmail: firstString(item.actorEmail) ?? null,
+    action: firstString(item.action) ?? "",
+    resourceType: firstString(item.resourceType, item.entityType) ?? "",
+    resourceId: firstString(item.resourceId, item.entityId) ?? null,
+    oldValue: item.oldValue ?? item.beforeData ?? null,
+    newValue: item.newValue ?? item.afterData ?? null,
+    reason: firstString(item.reason) ?? null,
+    ipAddress: firstString(item.ipAddress) ?? null,
+    createdAt: firstString(item.createdAt) ?? "",
+  };
+}
+
+export function unwrapAuditLogPage(
+  body: unknown,
+  query: AuditLogQuery,
+): AuditLogPage {
   if (Array.isArray(body)) {
-    const items = body as AuditLogEntry[];
+    const items = body
+      .map(normalizeAuditLogItem)
+      .filter((item): item is AuditLogEntry => item !== null);
     return {
       items,
       page: query.page,
@@ -42,8 +102,10 @@ function unwrapPage(body: unknown, query: AuditLogQuery): AuditLogPage {
     : Array.isArray(data.auditLogs)
       ? data.auditLogs
       : [];
-  const items = rawItems as AuditLogEntry[];
-  const pagination = asRecord(data.pagination) ?? {};
+  const items = rawItems
+    .map(normalizeAuditLogItem)
+    .filter((item): item is AuditLogEntry => item !== null);
+  const pagination = asRecord(data.pagination) ?? asRecord(data.meta) ?? {};
   const total =
     firstNumber(pagination.total, data.total, pagination.count) ?? items.length;
   const limit = firstNumber(pagination.limit, data.limit) ?? query.limit;
@@ -63,21 +125,11 @@ export async function getAuditLogs(
   signal?: AbortSignal,
 ): Promise<AuditLogPage> {
   const response = await http.get(AUDIT_LOGS_ENDPOINT, {
-    params: {
-      actorId: query.actorId,
-      action: query.action,
-      resourceType: query.resourceType,
-      resourceId: query.resourceId,
-      search: query.search,
-      from: query.from,
-      to: query.to,
-      page: query.page,
-      limit: query.limit,
-    },
+    params: buildAuditLogParams(query),
     signal,
   });
   const data = response.data?.data ?? response.data;
-  return unwrapPage(data, query);
+  return unwrapAuditLogPage(data, query);
 }
 
 export function getAuditLogErrorMessage(error: unknown): string {
