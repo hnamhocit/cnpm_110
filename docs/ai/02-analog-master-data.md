@@ -12,9 +12,9 @@ UC-06 — **Manage Film Stock & Format Catalog**.
 
 ## Phạm vi nghiệm thu và trạng thái hiện tại
 
-UC-06–08 cần CRUD quản trị và tra cứu danh mục cho Logbook/nộp bài. Hiện chưa có màn quản trị Web. [Hono](../../apps/api/src/index.ts) chưa mount các route danh mục; [OpenAPI](../openapi.yaml) ghi hợp đồng này ở trạng thái `planned`. Nghiệm thu tổ hợp tên phim, hãng và ISO duy nhất, xóa mềm vẫn giữ tham chiếu cũ, bản ghi vô hiệu hóa không xuất hiện trong danh sách chọn mới và Lab hỗ trợ trạng thái đối tác xác minh.
+UC-06–08 có route tra cứu và CRUD danh mục đã mount dưới /api/v1/master-data; OpenAPI hiện đánh dấu các route này là mounted. Các thao tác ghi yêu cầu quyền master-data:manage; danh sách mặc định chỉ trả bản ghi ACTIVE chưa xóa mềm. Tiến độ task UI và Mobile theo dõi tại checklist Sprint 5; trạng thái UC vẫn cần nghiệm thu riêng theo SRS.
 
-Mobile đã có [form thông số chụp FPC-43 và form tráng/scan FPC-44 trong luồng nộp bài](../../apps/mobile/lib/screens/submission/submission_upload_screen.dart). Các form nhận giá trị nhập tay hoặc dùng danh sách có sẵn trong app. Tích hợp tra cứu danh mục tập trung cho hai form vẫn đang chờ API Module 02.
+Form Participant và tích hợp danh mục theo Sprint 5 được theo dõi riêng ở FPC-082. Route đã mount không tự xác nhận toàn bộ tiêu chí UC-06–08; cần nghiệm thu lưu thay đổi, xóa mềm, dữ liệu lịch sử và danh sách chọn.
 
 
 > **Module Name**: Analog Photography Master Data Management (Danh mục dữ liệu dùng chung Hệ thống Nhiếp ảnh Phim)  

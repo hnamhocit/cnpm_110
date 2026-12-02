@@ -9,6 +9,38 @@ servers:
 - url: http://localhost:8080
   description: Local Development Server
 paths:
+  /api/v1/audit-logs:
+    get:
+      summary: Tra cứu nhật ký hệ thống
+      description: Chỉ vai trò được cấp audit-logs:read. Gộp nhật ký hệ thống, tài khoản và kiểm duyệt; dữ liệu nhạy cảm đã được che.
+      tags: [Audit]
+      x-implementation: mounted
+      operationId: getAuditLogs
+      security:
+      - BearerAuth: []
+      parameters:
+      - {name: action, in: query, schema: {type: string}}
+      - {name: entityType, in: query, schema: {type: string}}
+      - {name: actorId, in: query, schema: {type: string, format: uuid}}
+      - {name: from, in: query, schema: {type: string, format: date-time}}
+      - {name: to, in: query, schema: {type: string, format: date-time}}
+      - {name: search, in: query, schema: {type: string}}
+      - {name: page, in: query, schema: {type: integer, minimum: 1}}
+      - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200':
+          description: Nhật ký theo trang, mới nhất trước
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/AuditLogPage'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
   /api/v1/ai/webhook:
     post:
       summary: Nhận kết quả phân tích từ dịch vụ AI
@@ -89,6 +121,140 @@ paths:
                   maxItems: 5
       x-implementation: mounted
       operationId: postAiWebhook
+  /api/v1/ai/thresholds:
+    get:
+      summary: Đọc ngưỡng thẩm định AI
+      description: Admin và Organizer được đọc ngưỡng hiện hành.
+      tags: [AI Verification]
+      x-implementation: mounted
+      operationId: getAiThresholds
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Ngưỡng áp dụng trong process API
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        aiGeneratedFlagThreshold: {type: number, minimum: 0, maximum: 1}
+                        duplicateMaxPhashDistance: {type: integer, minimum: 0, maximum: 64}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    put:
+      summary: Cập nhật ngưỡng thẩm định AI
+      description: Chỉ Admin. Ít nhất một trường ngưỡng phải được gửi; cấu hình hiện lưu trong bộ nhớ process, không được lưu bền qua lần khởi động.
+      tags: [AI Verification]
+      x-implementation: mounted
+      operationId: putAiThresholds
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                aiGeneratedFlagThreshold: {type: number, minimum: 0, maximum: 1}
+                duplicateMaxPhashDistance: {type: integer, minimum: 0, maximum: 64}
+      responses:
+        '200':
+          description: Ngưỡng sau cập nhật
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        aiGeneratedFlagThreshold: {type: number, minimum: 0, maximum: 1}
+                        duplicateMaxPhashDistance: {type: integer, minimum: 0, maximum: 64}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/v1/ai/scan/batch:
+    post:
+      summary: Đưa quét AI hàng loạt vào hàng đợi
+      description: Admin hoặc Organizer có thể gửi contestId và danh sách submissionIds tùy chọn. Runtime hiện kiểm tra vai trò nhưng chưa giới hạn Organizer theo quyền sở hữu cuộc thi; cần xử lý theo phạm vi SRS trước nghiệm thu UC-19.
+      tags: [AI Verification]
+      x-implementation: mounted
+      operationId: postAiScanBatch
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contestId]
+              properties:
+                contestId: {type: string, format: uuid}
+                submissionIds:
+                  type: array
+                  items: {type: string, format: uuid}
+      responses:
+        '202':
+          description: Scan jobs đã được xếp hàng
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        contestId: {type: string, format: uuid}
+                        queuedCount: {type: integer, minimum: 0}
+                        submissionIds: {type: array, items: {type: string, format: uuid}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/ai/scan/{submissionId}:
+    post:
+      summary: Đưa một bài vào hàng đợi quét AI
+      description: Admin hoặc Organizer có thể xếp bài vào hàng đợi. Runtime hiện kiểm tra vai trò nhưng chưa giới hạn Organizer theo quyền sở hữu cuộc thi; cần xử lý theo phạm vi SRS trước nghiệm thu UC-19.
+      tags: [AI Verification]
+      x-implementation: mounted
+      operationId: postAiScanSubmission
+      security:
+      - BearerAuth: []
+      parameters:
+      - {name: submissionId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '202':
+          description: Scan job đã được xếp hàng
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        jobId: {type: string, format: uuid}
+                        submissionId: {type: string, format: uuid}
+                        status: {type: string, enum: [PENDING]}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /api/v1/auth/forgot-password:
     post:
       summary: "Yêu cầu đặt lại mật khẩu"
@@ -818,6 +984,135 @@ paths:
         '409':
           description: Xung đột trạng thái hoặc dữ liệu
       operationId: getContestsByIdMyResults
+  /api/v1/contests/{id}/register:
+    post:
+      summary: Participant đăng ký hạng mục
+      description: Hợp đồng SRS yêu cầu cuộc thi đang trong hạn đăng ký, hạng mục hợp lệ, đã chấp nhận thể lệ và không có xung đột vai trò BR-21. Runtime hiện chưa kiểm tra cửa sổ thời gian đăng ký; theo dõi sai khác ở FPC-133.
+      tags: [Contests]
+      x-implementation: mounted
+      operationId: registerForContest
+      security:
+      - BearerAuth: []
+      parameters:
+      - {$ref: '#/components/parameters/ContestId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [categoryId]
+              properties:
+                categoryId: {type: string, format: uuid}
+                termsAccepted: {type: boolean, default: true}
+      responses:
+        '201':
+          description: Đăng ký đã tạo hoặc đã tồn tại
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        id: {type: string, format: uuid}
+                        contestId: {type: string, format: uuid}
+                        categoryId: {type: string, format: uuid}
+                        participantId: {type: string, format: uuid}
+                        termsAccepted: {type: boolean}
+                        alreadyRegistered: {type: boolean}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/contests/{id}/registrations:
+    get:
+      summary: Organizer xem danh sách đăng ký
+      description: Lọc theo hạng mục và phân trang. SRS chỉ cho Organizer của cuộc thi truy cập; hiện service chưa kiểm tra ownerId, cần xử lý theo phạm vi SRS trước nghiệm thu UC-17.
+      tags: [Contests]
+      x-implementation: mounted
+      operationId: getContestRegistrations
+      security:
+      - BearerAuth: []
+      parameters:
+      - {$ref: '#/components/parameters/ContestId'}
+      - {name: categoryId, in: query, schema: {type: string, format: uuid}}
+      - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+      - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200':
+          description: Danh sách đăng ký và thông tin phân trang
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        contestId: {type: string, format: uuid}
+                        contestName: {type: string}
+                        registrations:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id: {type: string, format: uuid}
+                              contestId: {type: string, format: uuid}
+                              categoryId: {type: string, format: uuid}
+                              categoryName: {type: string}
+                              participantId: {type: string, format: uuid}
+                              participantName: {type: string}
+                              participantEmail: {type: string, format: email}
+                              termsAccepted: {type: boolean}
+                              registeredAt: {type: string, format: date-time}
+                        pagination: {$ref: '#/components/schemas/Pagination'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/contests/{id}/judging-progress:
+    get:
+      summary: Organizer xem tiến độ chấm
+      description: Trả phân công, số bài đã giao/đã chấm, trạng thái khóa và tổng tiến độ cho vòng đang mở hoặc roundId chỉ định.
+      tags: [Judging]
+      x-implementation: mounted
+      operationId: getContestJudgingProgress
+      security:
+      - BearerAuth: []
+      parameters:
+      - {$ref: '#/components/parameters/ContestId'}
+      - {name: roundId, in: query, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Tiến độ chấm theo Judge và hạng mục}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/contests/{id}/close-judging:
+    post:
+      summary: Chốt vòng chấm
+      description: Chốt vòng được chỉ định bằng roundId hoặc vòng đang chạy. Chỉ chốt khi Judge đã khóa đủ phiếu; tiếp tục vòng sau theo cấu hình. Đồng điểm tại ranh giới đi tiếp cần quyết định Organizer theo BR-25.
+      tags: [Judging]
+      x-implementation: mounted
+      operationId: closeContestJudging
+      security:
+      - BearerAuth: []
+      parameters:
+      - {$ref: '#/components/parameters/ContestId'}
+      - {name: roundId, in: query, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Vòng đã chốt hoặc đã được chốt trước đó}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /api/v1/contests/{id}/categories:
     get:
       summary: Hạng mục cuộc thi
@@ -1257,7 +1552,7 @@ paths:
                     data:
                       type: array
                       items:
-                        $ref: '#/components/schemas/RoundJudge'
+                        $ref: '#/components/schemas/RoundJudgeDetails'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1636,190 +1931,773 @@ paths:
       operationId: getExhibitionsByIdStatus
   /api/v1/film-rolls:
     get:
-      summary: GET /api/v1/film-rolls
-      description: Hợp đồng dự kiến trong [04-film-logbook.md](ai/04-film-logbook.md). Route chưa được đăng ký trong
-        Hono.
-      tags:
-      - Planned · 04
-      x-implementation: planned
-      responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
+      summary: Liệt kê cuộn phim của Participant hiện tại
+      description: Chỉ trả cuộn chưa xóa mềm của người dùng đã đăng nhập.
+      tags: [Film Logbook]
+      x-implementation: mounted
       operationId: getFilmRolls
-    post:
-      summary: POST /api/v1/film-rolls
-      description: Hợp đồng dự kiến trong [04-film-logbook.md](ai/04-film-logbook.md). Route chưa được đăng ký trong
-        Hono.
-      tags:
-      - Planned · 04
-      x-implementation: planned
+      security:
+      - BearerAuth: []
+      parameters:
+      - {name: status, in: query, schema: {type: string, enum: [SHOOTING, DEVELOPED, SCANNED, ARCHIVED]}}
+      - {name: format, in: query, schema: {type: string, enum: ["135", "120_645", "120_66", "120_67", "4x5"]}}
+      - {name: page, in: query, schema: {type: integer, minimum: 1}}
+      - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
       responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
+        '200':
+          description: Danh sách cuộn phim theo trang
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmRollPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      summary: Tạo cuộn phim
+      description: Tạo cuộn SHOOTING thuộc người dùng đã đăng nhập.
+      tags: [Film Logbook]
+      x-implementation: mounted
       operationId: postFilmRolls
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FilmRollInput'}
+      responses:
+        '201':
+          description: Cuộn phim đã tạo
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmRoll'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
   /api/v1/film-rolls/{id}:
-    delete:
-      summary: DELETE /api/v1/film-rolls/{id}
-      description: Hợp đồng dự kiến trong [04-film-logbook.md](ai/04-film-logbook.md). Route chưa được đăng ký trong
-        Hono.
-      tags:
-      - Planned · 04
-      x-implementation: planned
-      responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      operationId: deleteFilmRollsById
+    parameters:
+    - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
     get:
-      summary: GET /api/v1/film-rolls/{id}
-      description: Hợp đồng dự kiến trong [04-film-logbook.md](ai/04-film-logbook.md). Route chưa được đăng ký trong
-        Hono.
-      tags:
-      - Planned · 04
-      x-implementation: planned
-      responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      summary: Xem cuộn phim và frame
+      description: Chỉ chủ sở hữu cuộn phim được đọc; bản ghi đã xóa mềm không xuất hiện.
+      tags: [Film Logbook]
+      x-implementation: mounted
       operationId: getFilmRollsById
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Chi tiết cuộn phim
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmRollDetail'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
     patch:
-      summary: PATCH /api/v1/film-rolls/{id}
-      description: Hợp đồng dự kiến trong [04-film-logbook.md](ai/04-film-logbook.md). Route chưa được đăng ký trong
-        Hono.
-      tags:
-      - Planned · 04
-      x-implementation: planned
-      responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      summary: Cập nhật cuộn phim
+      description: Chỉ chủ sở hữu được sửa. Trạng thái chỉ chuyển tuần tự; chuyển sang DEVELOPED cần ít nhất một frame và devDate.
+      tags: [Film Logbook]
+      x-implementation: mounted
       operationId: patchFilmRollsById
-  /api/v1/film-rolls/{id}/frames:
-    post:
-      summary: POST /api/v1/film-rolls/{id}/frames
-      description: Hợp đồng dự kiến trong [04-film-logbook.md](ai/04-film-logbook.md). Route chưa được đăng ký trong
-        Hono.
-      tags:
-      - Planned · 04
-      x-implementation: planned
-      responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
-      parameters:
-      - name: id
-        in: path
+      security:
+      - BearerAuth: []
+      requestBody:
         required: true
-        schema:
-          type: string
-          format: uuid
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FilmRollPatch'}
+      responses:
+        '200':
+          description: Cuộn phim đã cập nhật
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmRoll'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      summary: Xóa mềm cuộn phim và các frame đang hoạt động
+      tags: [Film Logbook]
+      x-implementation: mounted
+      operationId: deleteFilmRollsById
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Cuộn và frame đã được đánh dấu xóa mềm
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmRoll'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/film-rolls/{id}/frames:
+    parameters:
+    - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: Liệt kê frame của cuộn phim
+      tags: [Film Logbook]
+      x-implementation: mounted
+      operationId: getFilmRollFrames
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Các frame chưa xóa mềm
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        items:
+                          type: array
+                          items: {$ref: '#/components/schemas/FrameLog'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      summary: Tạo frame trong cuộn phim
+      description: BR-23 yêu cầu số nguyên dương, duy nhất trong cuộn và không giới hạn cố định theo khổ. Route hiện vẫn áp dụng giới hạn theo khổ và có thể trả 422; cần xử lý sai khác riêng.
+      tags: [Film Logbook]
+      x-implementation: mounted
       operationId: postFilmRollsByIdFrames
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FrameLogInput'}
+      responses:
+        '201':
+          description: Frame đã tạo
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FrameLog'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {description: Route hiện áp dụng giới hạn frame theo khổ phim}
+  /api/v1/film-rolls/{id}/frames/{frameId}:
+    parameters:
+    - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    - {name: frameId, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      summary: Cập nhật metadata frame
+      description: Chỉ chủ sở hữu cuộn phim được sửa frame chưa xóa mềm.
+      tags: [Film Logbook]
+      x-implementation: mounted
+      operationId: patchFilmRollFrame
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FrameLogPatch'}
+      responses:
+        '200':
+          description: Frame đã cập nhật
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FrameLog'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {description: Route hiện áp dụng giới hạn frame theo khổ phim}
+    delete:
+      summary: Xóa mềm frame
+      tags: [Film Logbook]
+      x-implementation: mounted
+      operationId: deleteFilmRollFrame
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Frame đã được đánh dấu xóa mềm
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FrameLog'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /api/v1/master-data/cameras:
     get:
-      summary: GET /api/v1/master-data/cameras
-      description: Hợp đồng dự kiến trong [02-analog-master-data.md](ai/02-analog-master-data.md). Route chưa được
-        đăng ký trong Hono.
-      tags:
-      - Planned · 02
-      x-implementation: planned
-      responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
+      summary: Tìm danh mục máy ảnh
+      description: Mặc định chỉ trả bản ghi ACTIVE chưa xóa. Query hỗ trợ search, brand, format, camera_type và phân trang; Admin có thể yêu cầu status/include_deleted.
+      tags: [Master Data]
+      x-implementation: mounted
       operationId: getMasterDataCameras
-    post:
-      summary: POST /api/v1/master-data/cameras
-      description: Hợp đồng dự kiến trong [02-analog-master-data.md](ai/02-analog-master-data.md). Route chưa được
-        đăng ký trong Hono.
-      tags:
-      - Planned · 02
-      x-implementation: planned
+      parameters:
+      - {name: search, in: query, schema: {type: string}}
+      - {name: brand, in: query, schema: {type: string}}
+      - {name: format, in: query, schema: {type: string}}
+      - {name: camera_type, in: query, schema: {type: string}}
+      - {name: status, in: query, schema: {type: string, enum: [ACTIVE, DRAFT, DEPRECATED, ALL]}}
+      - {name: include_deleted, in: query, schema: {type: boolean}}
+      - {name: page, in: query, schema: {type: integer, minimum: 1}}
+      - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
       responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
+        '200':
+          description: Danh mục máy ảnh
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/CameraPage'}
+    post:
+      summary: Tạo máy ảnh
+      tags: [Master Data]
+      x-implementation: mounted
       operationId: postMasterDataCameras
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CameraCreate'}
+      responses:
+        '201':
+          description: Máy ảnh đã tạo
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/Camera'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/master-data/cameras/{id}:
+    parameters:
+    - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: Xem máy ảnh
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: getMasterDataCameraById
+      responses:
+        '200':
+          description: Máy ảnh
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/Camera'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      summary: Cập nhật máy ảnh
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: patchMasterDataCamera
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CameraPatch'}
+      responses:
+        '200':
+          description: Máy ảnh đã cập nhật
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/Camera'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      summary: Xóa mềm máy ảnh
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: deleteMasterDataCamera
+      security:
+      - BearerAuth: []
+      responses:
+        '200': {description: Máy ảnh đã được đánh dấu DEPRECATED và xóa mềm}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/master-data/cameras/{id}/restore:
+    post:
+      summary: Khôi phục máy ảnh
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: restoreMasterDataCamera
+      security:
+      - BearerAuth: []
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Máy ảnh đã khôi phục}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /api/v1/master-data/film-labs:
     get:
-      summary: GET /api/v1/master-data/film-labs
-      description: Hợp đồng dự kiến trong [02-analog-master-data.md](ai/02-analog-master-data.md). Route chưa được
-        đăng ký trong Hono.
-      tags:
-      - Planned · 02
-      x-implementation: planned
-      responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
+      summary: Tìm danh mục phòng lab
+      description: Mặc định chỉ trả bản ghi ACTIVE chưa xóa. Query hỗ trợ search, process, city, country_code, scanner, verified_only và phân trang.
+      tags: [Master Data]
+      x-implementation: mounted
       operationId: getMasterDataFilmLabs
+      parameters:
+      - {name: search, in: query, schema: {type: string}}
+      - {name: process, in: query, schema: {type: string}}
+      - {name: city, in: query, schema: {type: string}}
+      - {name: country_code, in: query, schema: {type: string}}
+      - {name: scanner, in: query, schema: {type: string}}
+      - {name: verified_only, in: query, schema: {type: boolean}}
+      - {name: status, in: query, schema: {type: string, enum: [ACTIVE, DRAFT, DEPRECATED, ALL]}}
+      - {name: include_deleted, in: query, schema: {type: boolean}}
+      - {name: page, in: query, schema: {type: integer, minimum: 1}}
+      - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200':
+          description: Danh mục phòng lab
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmLabPage'}
+    post:
+      summary: Tạo phòng lab
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: postMasterDataFilmLabs
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FilmLabCreate'}
+      responses:
+        '201':
+          description: Phòng lab đã tạo
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmLab'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/master-data/film-labs/{id}:
+    parameters:
+    - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: Xem phòng lab
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: getMasterDataFilmLabById
+      responses:
+        '200':
+          description: Phòng lab
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmLab'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      summary: Cập nhật phòng lab
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: patchMasterDataFilmLab
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FilmLabPatch'}
+      responses:
+        '200':
+          description: Phòng lab đã cập nhật
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmLab'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      summary: Xóa mềm phòng lab
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: deleteMasterDataFilmLab
+      security:
+      - BearerAuth: []
+      responses:
+        '200': {description: Phòng lab đã được đánh dấu DEPRECATED và xóa mềm}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/master-data/film-labs/{id}/restore:
+    post:
+      summary: Khôi phục phòng lab
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: restoreMasterDataFilmLab
+      security:
+      - BearerAuth: []
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Phòng lab đã khôi phục}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /api/v1/master-data/film-stocks:
     get:
-      summary: GET /api/v1/master-data/film-stocks
-      description: Hợp đồng dự kiến trong [02-analog-master-data.md](ai/02-analog-master-data.md). Route chưa được
-        đăng ký trong Hono.
-      tags:
-      - Planned · 02
-      x-implementation: planned
-      responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
+      summary: Tìm danh mục film stock
+      description: Mặc định chỉ trả bản ghi ACTIVE chưa xóa. Query hỗ trợ search, brand, process, format và phân trang.
+      tags: [Master Data]
+      x-implementation: mounted
       operationId: getMasterDataFilmStocks
-    post:
-      summary: POST /api/v1/master-data/film-stocks
-      description: Hợp đồng dự kiến trong [02-analog-master-data.md](ai/02-analog-master-data.md). Route chưa được
-        đăng ký trong Hono.
-      tags:
-      - Planned · 02
-      x-implementation: planned
-      responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
-      operationId: postMasterDataFilmStocks
-  /api/v1/master-data/film-stocks/{id}:
-    delete:
-      summary: DELETE /api/v1/master-data/film-stocks/{id}
-      description: Hợp đồng dự kiến trong [02-analog-master-data.md](ai/02-analog-master-data.md). Route chưa được
-        đăng ký trong Hono.
-      tags:
-      - Planned · 02
-      x-implementation: planned
-      responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
       parameters:
-      - name: id
-        in: path
+      - {name: search, in: query, schema: {type: string}}
+      - {name: brand, in: query, schema: {type: string}}
+      - {name: process, in: query, schema: {type: string}}
+      - {name: format, in: query, schema: {type: string}}
+      - {name: status, in: query, schema: {type: string, enum: [ACTIVE, DRAFT, DEPRECATED, ALL]}}
+      - {name: include_deleted, in: query, schema: {type: boolean}}
+      - {name: page, in: query, schema: {type: integer, minimum: 1}}
+      - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200':
+          description: Danh mục film stock
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmStockPage'}
+    post:
+      summary: Tạo film stock
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: postMasterDataFilmStocks
+      security:
+      - BearerAuth: []
+      requestBody:
         required: true
-        schema:
-          type: string
-          format: uuid
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FilmStockCreate'}
+      responses:
+        '201':
+          description: Film stock đã tạo
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmStock'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/master-data/film-stocks/{id}:
+    parameters:
+    - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: Xem film stock
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: getMasterDataFilmStockById
+      responses:
+        '200':
+          description: Film stock
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmStock'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      summary: Cập nhật film stock
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: patchMasterDataFilmStock
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FilmStockPatch'}
+      responses:
+        '200':
+          description: Film stock đã cập nhật
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/FilmStock'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      summary: Xóa mềm film stock
+      tags: [Master Data]
+      x-implementation: mounted
       operationId: deleteMasterDataFilmStocksById
+      security:
+      - BearerAuth: []
+      responses:
+        '200': {description: Film stock đã được đánh dấu DEPRECATED và xóa mềm}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/master-data/film-stocks/{id}/restore:
+    post:
+      summary: Khôi phục film stock
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: restoreMasterDataFilmStock
+      security:
+      - BearerAuth: []
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Film stock đã khôi phục}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /api/v1/master-data/lenses:
     get:
-      summary: GET /api/v1/master-data/lenses
-      description: Hợp đồng dự kiến trong [02-analog-master-data.md](ai/02-analog-master-data.md). Route chưa được
-        đăng ký trong Hono.
-      tags:
-      - Planned · 02
-      x-implementation: planned
-      responses:
-        default:
-          description: Xem hợp đồng request và response trong module liên kết.
+      summary: Tìm danh mục ống kính
+      description: Mặc định chỉ trả bản ghi ACTIVE chưa xóa. Query hỗ trợ search, brand, mount_type, is_prime và phân trang.
+      tags: [Master Data]
+      x-implementation: mounted
       operationId: getMasterDataLenses
+      parameters:
+      - {name: search, in: query, schema: {type: string}}
+      - {name: brand, in: query, schema: {type: string}}
+      - {name: mount_type, in: query, schema: {type: string}}
+      - {name: is_prime, in: query, schema: {type: boolean}}
+      - {name: status, in: query, schema: {type: string, enum: [ACTIVE, DRAFT, DEPRECATED, ALL]}}
+      - {name: include_deleted, in: query, schema: {type: boolean}}
+      - {name: page, in: query, schema: {type: integer, minimum: 1}}
+      - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200':
+          description: Danh mục ống kính
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/LensPage'}
+    post:
+      summary: Tạo ống kính
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: postMasterDataLenses
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LensCreate'}
+      responses:
+        '201':
+          description: Ống kính đã tạo
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/Lens'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/master-data/lenses/{id}:
+    parameters:
+    - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: Xem ống kính
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: getMasterDataLensById
+      responses:
+        '200':
+          description: Ống kính
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/Lens'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      summary: Cập nhật ống kính
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: patchMasterDataLens
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LensPatch'}
+      responses:
+        '200':
+          description: Ống kính đã cập nhật
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessEnvelope'
+                - type: object
+                  properties:
+                    data: {$ref: '#/components/schemas/Lens'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      summary: Xóa mềm ống kính
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: deleteMasterDataLens
+      security:
+      - BearerAuth: []
+      responses:
+        '200': {description: Ống kính đã được đánh dấu DEPRECATED và xóa mềm}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/master-data/lenses/{id}/restore:
+    post:
+      summary: Khôi phục ống kính
+      tags: [Master Data]
+      x-implementation: mounted
+      operationId: restoreMasterDataLens
+      security:
+      - BearerAuth: []
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Ống kính đã khôi phục}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /api/v1/organizer/submissions:
     get:
       summary: Hàng đợi kiểm duyệt bài dự thi
@@ -3447,6 +4325,55 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           description: Xung đột trạng thái hoặc dữ liệu
+    patch:
+      summary: Participant sửa metadata bài dự thi
+      description: Chỉ chủ bài được sửa trước hạn và trước khi bài được duyệt hoặc cuộc thi vào giai đoạn chấm. Ảnh và trạng thái kiểm duyệt không thay đổi qua route này.
+      tags: [Submissions]
+      x-implementation: mounted
+      operationId: patchSubmission
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: {type: string}
+                description: {type: string}
+                filmBrand: {type: string}
+                filmName: {type: string}
+                filmSpeedIso: {type: number}
+                cameraModel: {type: string}
+                lensModel: {type: string}
+                focalLengthMm: {type: number}
+                aperture: {type: string}
+                shutterSpeed: {type: string}
+                isoUsed: {type: number}
+                labName: {type: string}
+                locationTaken: {type: string}
+      responses:
+        '200': {description: Metadata đã cập nhật}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      summary: Participant rút bài dự thi
+      description: Alias rút bài; chỉ chủ bài được rút trước hạn và trước khi vào chấm.
+      tags: [Submissions]
+      x-implementation: mounted
+      operationId: deleteSubmission
+      security:
+      - BearerAuth: []
+      responses:
+        '200': {description: Bài đã chuyển sang DISQUALIFIED do Participant rút}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /api/v1/organizer/submissions/{id}:
     parameters:
     - name: id
@@ -3483,6 +4410,55 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           description: Xung đột trạng thái hoặc dữ liệu
+    patch:
+      summary: Participant sửa metadata bài dự thi
+      description: Chỉ chủ bài được sửa trước hạn và trước khi bài được duyệt hoặc cuộc thi vào giai đoạn chấm. Ảnh và trạng thái kiểm duyệt không thay đổi qua route này.
+      tags: [Submissions]
+      x-implementation: mounted
+      operationId: organizerPatchSubmission
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: {type: string}
+                description: {type: string}
+                filmBrand: {type: string}
+                filmName: {type: string}
+                filmSpeedIso: {type: number}
+                cameraModel: {type: string}
+                lensModel: {type: string}
+                focalLengthMm: {type: number}
+                aperture: {type: string}
+                shutterSpeed: {type: string}
+                isoUsed: {type: number}
+                labName: {type: string}
+                locationTaken: {type: string}
+      responses:
+        '200': {description: Metadata đã cập nhật}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      summary: Participant rút bài dự thi
+      description: Alias rút bài; chỉ chủ bài được rút trước hạn và trước khi vào chấm.
+      tags: [Submissions]
+      x-implementation: mounted
+      operationId: organizerDeleteSubmission
+      security:
+      - BearerAuth: []
+      responses:
+        '200': {description: Bài đã chuyển sang DISQUALIFIED do Participant rút}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /api/v1/organizer/submissions/{id}/proof:
     parameters:
     - name: id
@@ -3528,6 +4504,40 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           description: Xung đột trạng thái hoặc dữ liệu
+  /api/v1/submissions/{id}/withdraw:
+    post:
+      summary: Participant rút bài dự thi
+      description: Alias rút bài; chỉ chủ bài được rút trước hạn và trước khi cuộc thi vào chấm.
+      tags: [Submissions]
+      x-implementation: mounted
+      operationId: withdrawSubmission
+      security:
+      - BearerAuth: []
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Bài đã chuyển sang DISQUALIFIED do Participant rút}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/organizer/submissions/{id}/withdraw:
+    post:
+      summary: Alias rút bài trên nhóm Organizer
+      description: Đăng ký cùng handler với Participant route; quyền yêu cầu submissions:read_own và chỉ chủ bài có thể rút.
+      tags: [Submissions]
+      x-implementation: mounted
+      operationId: organizerWithdrawSubmission
+      security:
+      - BearerAuth: []
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Bài đã chuyển sang DISQUALIFIED do Participant rút}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /api/v1/submissions/{id}/proof/image:
     parameters:
     - name: id
@@ -3859,6 +4869,370 @@ components:
       in: header
       name: X-Webhook-Secret
   schemas:
+    MasterDataListMeta:
+      type: object
+      required: [page, limit, total, total_pages]
+      properties:
+        page: {type: integer}
+        limit: {type: integer}
+        total: {type: integer}
+        total_pages: {type: integer}
+    FilmStock:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        code: {type: string, maxLength: 50}
+        brand: {type: string, maxLength: 100}
+        name: {type: string, maxLength: 150}
+        nominalIso: {type: integer, minimum: 6, maximum: 12800}
+        process: {type: string, enum: [C-41, B&W, E-6, ECN-2]}
+        colorType: {type: string, enum: [COLOR_NEGATIVE, BLACK_AND_WHITE, COLOR_SLIDE_POSITIVE, MOTION_PICTURE_COLOR]}
+        supportedFormats: {type: array, items: {type: string, enum: ["135", "120", "4x5", "8x10", "110", HALF_FRAME]}}
+        isDxCoded: {type: boolean}
+        description: {type: string, nullable: true}
+        status: {type: string, enum: [DRAFT, ACTIVE, DEPRECATED]}
+        isDeleted: {type: boolean}
+        deletedAt: {type: string, format: date-time, nullable: true}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+        version: {type: integer}
+    FilmStockFields:
+      type: object
+      properties:
+        code: {type: string, maxLength: 50}
+        brand: {type: string, minLength: 2, maxLength: 100}
+        name: {type: string, minLength: 2, maxLength: 150}
+        nominal_iso: {type: integer, minimum: 6, maximum: 12800}
+        process: {type: string, enum: [C-41, B&W, E-6, ECN-2]}
+        color_type: {type: string, enum: [COLOR_NEGATIVE, BLACK_AND_WHITE, COLOR_SLIDE_POSITIVE, MOTION_PICTURE_COLOR]}
+        supported_formats: {type: array, minItems: 1, uniqueItems: true, items: {type: string, enum: ["135", "120", "4x5", "8x10", "110", HALF_FRAME]}}
+        is_dx_coded: {type: boolean, default: true}
+        description: {type: string, maxLength: 2000, nullable: true}
+        status: {type: string, enum: [DRAFT, ACTIVE, DEPRECATED], default: ACTIVE}
+      description: Request accepts snake_case and camelCase aliases; snake_case is canonical here.
+    FilmStockCreate:
+      allOf:
+      - $ref: '#/components/schemas/FilmStockFields'
+      - type: object
+        required: [brand, name, nominal_iso, process, color_type]
+    FilmStockPatch:
+      $ref: '#/components/schemas/FilmStockFields'
+    Camera:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        code: {type: string}
+        brand: {type: string}
+        model: {type: string}
+        cameraType: {type: string}
+        supportedFormat: {type: string}
+        defaultLensMount: {type: string, nullable: true}
+        hasFixedLens: {type: boolean}
+        fixedLensSpecs: {type: string, nullable: true}
+        shutterMechanism: {type: string}
+        productionStartYear: {type: integer, nullable: true}
+        productionEndYear: {type: integer, nullable: true}
+        status: {type: string}
+        isDeleted: {type: boolean}
+        deletedAt: {type: string, format: date-time, nullable: true}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+        version: {type: integer}
+    CameraFields:
+      type: object
+      properties:
+        code: {type: string, maxLength: 50}
+        brand: {type: string, minLength: 2, maxLength: 100}
+        model: {type: string, minLength: 2, maxLength: 150}
+        camera_type: {type: string, enum: [SLR, RANGEFINDER, TLR, POINT_AND_SHOOT, MEDIUM_FORMAT_SLR, MEDIUM_FORMAT_RANGEFINDER, LARGE_FORMAT, PINHOLE, OTHER]}
+        supported_format: {type: string, enum: ["135", "120", "4x5", "8x10", "110", HALF_FRAME]}
+        default_lens_mount: {type: string, maxLength: 50, nullable: true}
+        has_fixed_lens: {type: boolean, default: false}
+        fixed_lens_specs: {type: string, maxLength: 150, nullable: true}
+        shutter_mechanism: {type: string, enum: [MECHANICAL, ELECTRONIC, HYBRID]}
+        production_start_year: {type: integer, minimum: 1850, nullable: true}
+        production_end_year: {type: integer, minimum: 1850, nullable: true}
+        status: {type: string, enum: [DRAFT, ACTIVE, DEPRECATED], default: ACTIVE}
+      description: Request accepts snake_case and camelCase aliases; snake_case is canonical here.
+    CameraCreate:
+      allOf:
+      - $ref: '#/components/schemas/CameraFields'
+      - type: object
+        required: [brand, model, camera_type]
+    CameraPatch:
+      $ref: '#/components/schemas/CameraFields'
+    Lens:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        code: {type: string}
+        brand: {type: string}
+        model: {type: string}
+        mountType: {type: string}
+        focalLengthMinMm: {type: string, description: Numeric database value serialized as a decimal string}
+        focalLengthMaxMm: {type: string, nullable: true}
+        isPrime: {type: boolean}
+        maxAperture: {type: string}
+        minAperture: {type: string, nullable: true}
+        formatCoverage: {type: array, items: {type: string}}
+        status: {type: string}
+        isDeleted: {type: boolean}
+        deletedAt: {type: string, format: date-time, nullable: true}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+        version: {type: integer}
+    LensFields:
+      type: object
+      properties:
+        code: {type: string, maxLength: 50}
+        brand: {type: string, minLength: 2, maxLength: 100}
+        model: {type: string, minLength: 2, maxLength: 150}
+        mount_type: {type: string, minLength: 1, maxLength: 50}
+        focal_length_min_mm: {type: number, minimum: 1, maximum: 2000}
+        focal_length_max_mm: {type: number, minimum: 1, maximum: 2000, nullable: true}
+        is_prime: {type: boolean, default: true}
+        max_aperture: {type: number, minimum: 0.7, maximum: 64}
+        min_aperture: {type: number, minimum: 1, maximum: 128, nullable: true}
+        format_coverage: {type: array, minItems: 1, uniqueItems: true, items: {type: string, enum: ["135", "120", "4x5", "8x10", "110", HALF_FRAME]}}
+        status: {type: string, enum: [DRAFT, ACTIVE, DEPRECATED], default: ACTIVE}
+      description: Request accepts snake_case and camelCase aliases; snake_case is canonical here.
+    LensCreate:
+      allOf:
+      - $ref: '#/components/schemas/LensFields'
+      - type: object
+        required: [brand, model, mount_type, focal_length_min_mm, max_aperture]
+    LensPatch:
+      $ref: '#/components/schemas/LensFields'
+    FilmLab:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        code: {type: string}
+        name: {type: string}
+        countryCode: {type: string}
+        city: {type: string}
+        address: {type: string, nullable: true}
+        websiteUrl: {type: string, nullable: true}
+        email: {type: string, nullable: true}
+        phone: {type: string, nullable: true}
+        supportedProcesses: {type: array, items: {type: string}}
+        scanners: {type: array, items: {type: string}}
+        isVerifiedPartner: {type: boolean}
+        status: {type: string}
+        isDeleted: {type: boolean}
+        deletedAt: {type: string, format: date-time, nullable: true}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+        version: {type: integer}
+    FilmLabFields:
+      type: object
+      properties:
+        code: {type: string, maxLength: 50}
+        name: {type: string, minLength: 2, maxLength: 150}
+        country_code: {type: string, minLength: 2, maxLength: 3}
+        city: {type: string, minLength: 2, maxLength: 100}
+        address: {type: string, nullable: true}
+        website_url: {type: string, maxLength: 255, nullable: true}
+        email: {type: string, maxLength: 150, nullable: true}
+        phone: {type: string, maxLength: 30, nullable: true}
+        supported_processes: {type: array, minItems: 1, items: {type: string, enum: [C-41, B&W, E-6, ECN-2]}}
+        scanners: {type: array, minItems: 1, items: {type: string, enum: [NORITSU_HS1800, FUJI_FRONTIER_SP3000, HASSELBLAD_FLEXTIGHT_X5, DSLR_SCAN, EPSON_V850, OTHER]}}
+        is_verified_partner: {type: boolean, default: false}
+        status: {type: string, enum: [DRAFT, ACTIVE, DEPRECATED], default: ACTIVE}
+      description: Request accepts snake_case and camelCase aliases; snake_case is canonical here.
+    FilmLabCreate:
+      allOf:
+      - $ref: '#/components/schemas/FilmLabFields'
+      - type: object
+        required: [name, country_code, city, supported_processes, scanners]
+    FilmLabPatch:
+      $ref: '#/components/schemas/FilmLabFields'
+    FilmStockPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/FilmStock'}}
+        meta: {$ref: '#/components/schemas/MasterDataListMeta'}
+    CameraPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Camera'}}
+        meta: {$ref: '#/components/schemas/MasterDataListMeta'}
+    LensPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Lens'}}
+        meta: {$ref: '#/components/schemas/MasterDataListMeta'}
+    FilmLabPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/FilmLab'}}
+        meta: {$ref: '#/components/schemas/MasterDataListMeta'}
+    FilmRoll:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        rollCode: {type: string}
+        userId: {type: string, format: uuid}
+        filmStockId: {type: string, format: uuid, nullable: true}
+        customFilmName: {type: string, nullable: true}
+        format: {type: string, enum: ["135", "120_645", "120_66", "120_67", "4x5"]}
+        isoRated: {type: integer}
+        isoShot: {type: integer}
+        cameraId: {type: string, format: uuid, nullable: true}
+        customCameraName: {type: string, nullable: true}
+        labId: {type: string, format: uuid, nullable: true}
+        customLabName: {type: string, nullable: true}
+        devProcess: {type: string}
+        loadDate: {type: string, format: date}
+        devDate: {type: string, format: date, nullable: true}
+        status: {type: string, enum: [SHOOTING, DEVELOPED, SCANNED, ARCHIVED]}
+        negativeProofAssetId: {type: string, format: uuid, nullable: true}
+        notes: {type: string, nullable: true}
+        isDeleted: {type: boolean}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+        pushPullEv: {type: string}
+        loggedFramesCount: {type: integer}
+        maxFrames: {type: integer, description: Runtime value only; SRS BR-23 does not define a fixed format limit}
+    FilmRollInput:
+      type: object
+      required: [format, isoRated, loadDate]
+      description: Provide filmStockId or customFilmName. Input accepts camelCase and snake_case aliases; camelCase is canonical.
+      properties:
+        filmStockId: {type: string, format: uuid, nullable: true}
+        customFilmName: {type: string, maxLength: 150, nullable: true}
+        format: {type: string, enum: ["135", "120_645", "120_66", "120_67", "4x5"]}
+        isoRated: {type: integer, minimum: 6, maximum: 25600}
+        isoShot: {type: integer, minimum: 6, maximum: 25600}
+        cameraId: {type: string, format: uuid, nullable: true}
+        customCameraName: {type: string, maxLength: 150, nullable: true}
+        labId: {type: string, format: uuid, nullable: true}
+        customLabName: {type: string, maxLength: 150, nullable: true}
+        devProcess: {type: string, enum: [C-41, B&W, E-6, ECN-2, STAND_DEV], default: C-41}
+        loadDate: {type: string, format: date}
+        devDate: {type: string, format: date, nullable: true}
+        notes: {type: string, maxLength: 2000, nullable: true}
+    FilmRollPatch:
+      type: object
+      description: All fields are optional at runtime and merged with the current roll before validation.
+      properties:
+        filmStockId: {type: string, format: uuid, nullable: true}
+        customFilmName: {type: string, maxLength: 150, nullable: true}
+        format: {type: string, enum: ["135", "120_645", "120_66", "120_67", "4x5"]}
+        isoRated: {type: integer, minimum: 6, maximum: 25600}
+        isoShot: {type: integer, minimum: 6, maximum: 25600}
+        cameraId: {type: string, format: uuid, nullable: true}
+        customCameraName: {type: string, maxLength: 150, nullable: true}
+        labId: {type: string, format: uuid, nullable: true}
+        customLabName: {type: string, maxLength: 150, nullable: true}
+        devProcess: {type: string, enum: [C-41, B&W, E-6, ECN-2, STAND_DEV]}
+        loadDate: {type: string, format: date}
+        devDate: {type: string, format: date, nullable: true}
+        notes: {type: string, maxLength: 2000, nullable: true}
+        status: {type: string, enum: [SHOOTING, DEVELOPED, SCANNED, ARCHIVED]}
+    FilmRollPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/FilmRoll'}}
+        totalItems: {type: integer}
+        currentPage: {type: integer}
+        pageSize: {type: integer}
+    FilmRollDetail:
+      allOf:
+      - $ref: '#/components/schemas/FilmRoll'
+      - type: object
+        properties:
+          filmStock: {$ref: '#/components/schemas/FilmStock'}
+          camera: {$ref: '#/components/schemas/Camera'}
+          lab: {$ref: '#/components/schemas/FilmLab'}
+          frames:
+            type: array
+            items: {$ref: '#/components/schemas/FrameLog'}
+    FrameLog:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        rollId: {type: string, format: uuid}
+        frameNumber: {type: integer, minimum: 1}
+        lensId: {type: string, format: uuid, nullable: true}
+        customLensName: {type: string, nullable: true}
+        focalLengthMm: {type: integer, nullable: true}
+        aperture: {type: string, nullable: true}
+        shutterSpeed: {type: string, nullable: true}
+        exposureCompensation: {type: string, nullable: true}
+        filterUsed: {type: string, nullable: true}
+        locationName: {type: string, nullable: true}
+        latitude: {type: string, nullable: true}
+        longitude: {type: string, nullable: true}
+        shotAt: {type: string, format: date-time, nullable: true}
+        scannedImageAssetId: {type: string, format: uuid, nullable: true}
+        notes: {type: string, nullable: true}
+        isDeleted: {type: boolean}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    FrameLogInput:
+      type: object
+      required: [frameNumber]
+      properties:
+        frameNumber: {type: integer, minimum: 1}
+        lensId: {type: string, format: uuid, nullable: true}
+        customLensName: {type: string, maxLength: 150, nullable: true}
+        focalLengthMm: {type: integer, minimum: 4, maximum: 2000, nullable: true}
+        aperture: {type: string, maxLength: 15, nullable: true}
+        shutterSpeed: {type: string, maxLength: 20, nullable: true}
+        exposureCompensation: {type: string, maxLength: 10, nullable: true}
+        filterUsed: {type: string, maxLength: 50, nullable: true}
+        locationName: {type: string, maxLength: 255, nullable: true}
+        latitude: {type: number, minimum: -90, maximum: 90, nullable: true}
+        longitude: {type: number, minimum: -180, maximum: 180, nullable: true}
+        shotAt: {type: string, format: date-time, nullable: true}
+        scannedImageAssetId: {type: string, format: uuid, nullable: true}
+        notes: {type: string, maxLength: 2000, nullable: true}
+    FrameLogPatch:
+      description: All fields are optional at runtime and merged with the current frame before validation.
+      type: object
+      properties:
+        frameNumber: {type: integer, minimum: 1}
+        lensId: {type: string, format: uuid, nullable: true}
+        customLensName: {type: string, maxLength: 150, nullable: true}
+        focalLengthMm: {type: integer, minimum: 4, maximum: 2000, nullable: true}
+        aperture: {type: string, maxLength: 15, nullable: true}
+        shutterSpeed: {type: string, maxLength: 20, nullable: true}
+        exposureCompensation: {type: string, maxLength: 10, nullable: true}
+        filterUsed: {type: string, maxLength: 50, nullable: true}
+        locationName: {type: string, maxLength: 255, nullable: true}
+        latitude: {type: number, minimum: -90, maximum: 90, nullable: true}
+        longitude: {type: number, minimum: -180, maximum: 180, nullable: true}
+        shotAt: {type: string, format: date-time, nullable: true}
+        scannedImageAssetId: {type: string, format: uuid, nullable: true}
+        notes: {type: string, maxLength: 2000, nullable: true}
+    AuditLogItem:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        source: {type: string, enum: [system, account, moderation]}
+        actorId: {type: string, format: uuid, nullable: true}
+        actorEmail: {type: string, nullable: true}
+        actorName: {type: string, nullable: true}
+        ipAddress: {type: string, nullable: true}
+        action: {type: string}
+        entityType: {type: string}
+        entityId: {type: string, format: uuid, nullable: true}
+        beforeData: {type: object, nullable: true, additionalProperties: true}
+        afterData: {type: object, nullable: true, additionalProperties: true}
+        reason: {type: string, nullable: true}
+        createdAt: {type: string, format: date-time}
+    AuditLogPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AuditLogItem'}}
+        meta:
+          type: object
+          properties:
+            page: {type: integer}
+            limit: {type: integer}
+            total: {type: integer}
+            total_pages: {type: integer}
     ContestAnalyticsCounts:
       type: object
       properties:
@@ -3932,6 +5306,15 @@ components:
       - type: object
         properties:
           id: {type: string, format: uuid}
+    RoundJudgeDetails:
+      allOf:
+      - $ref: '#/components/schemas/RoundJudge'
+      - type: object
+        required: [judgeName, judgeEmail, categoryName]
+        properties:
+          judgeName: {type: string}
+          judgeEmail: {type: string, format: email}
+          categoryName: {type: string}
     PublishContestResultsInput:
       type: object
       required: [confirm]
@@ -4491,6 +5874,12 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
     NotFound:
       description: Không tìm thấy tài nguyên
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Xung đột trạng thái, dữ liệu trùng hoặc phiên bản đã thay đổi
       content:
         application/json:
           schema:

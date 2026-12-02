@@ -1,41 +1,41 @@
 # CINEGEN — Báo cáo tiến độ và checklist nghiệm thu nhóm
 
-**Ngày cập nhật:** 26/11/2026 · Sprint 5
+**Ngày cập nhật:** 02/12/2026 · Sprint 5
 
 ## 1. Tiến độ toàn nhóm
 
 | Phạm vi | DONE | PARTIAL | TODO |
 | --- | ---: | ---: | ---: |
-| Backend | 22/43 (51,2%) | 16 | 5 |
-| Toàn luồng | 8/43 (18,6%) | 34 | 1 |
+| Backend | 34/43 (79,1%) | 9 | 0 |
+| Toàn luồng | 25/43 (58,1%) | 18 | 0 |
 
-DONE Backend không đồng nghĩa DONE toàn luồng. Số liệu lấy từ 43 hàng nghiệm thu bên dưới; chưa phải kết quả giảng viên xác nhận.
+DONE Backend không đồng nghĩa DONE toàn luồng. Số liệu UC lấy từ 43 hàng nghiệm thu bên dưới; chưa phải kết quả giảng viên xác nhận. Theo xác nhận trưởng nhóm ngày 02/12/2026, tiến độ task cá nhân Sprint 5 là 54/54 DONE; FPC-133 (nghiệm thu tích hợp) được theo dõi riêng.
 
 | FR | Nhóm chức năng theo SRS | Backend đạt | Toàn luồng đạt |
 | --- | --- | ---: | ---: |
-| FR-01 | Xác thực và quản lý người dùng | 5/5 | 5/5 |
-| FR-02 | Danh mục ảnh phim | 0/3 | 0/3 |
-| FR-03 | Lập kế hoạch và đăng ký | 6/8 | 0/8 |
-| FR-04 | Cuộn phim và frame | 0/2 | 0/2 |
-| FR-05 | Nộp và kiểm duyệt ảnh | 5/8 | 3/8 |
-| FR-06 | AI hỗ trợ thẩm định | 0/3 | 0/3 |
-| FR-07 | Chấm thi ẩn danh | 2/7 | 0/7 |
-| FR-08 | Kết quả và kho lưu trữ | 3/5 | 0/5 |
-| FR-09 | Thống kê và báo cáo | 1/1 | 0/1 |
-| FR-10 | Nhật ký hệ thống | 0/1 | 0/1 |
+| FR-01 | Xác thực và kiểm soát truy cập | 5/5 | 5/5 |
+| FR-02 | Quản trị hệ thống và danh mục dữ liệu | 4/5 | 1/5 |
+| FR-03 | Lập kế hoạch và cấu hình cuộc thi | 5/5 | 1/5 |
+| FR-04 | Phân công giám khảo và đăng ký | 3/3 | 3/3 |
+| FR-05 | Quản lý cuộn phim và frame | 2/2 | 0/2 |
+| FR-06 | Nộp bài và theo dõi | 3/4 | 2/4 |
+| FR-07 | Xác minh và kiểm duyệt bài | 4/4 | 2/4 |
+| FR-08 | AI hỗ trợ xác minh và phân tích | 1/3 | 1/3 |
+| FR-09 | Chấm và đánh giá | 2/7 | 7/7 |
+| FR-10 | Công bố kết quả và kho lưu trữ | 5/5 | 3/5 |
 
 ## 2. Báo cáo đóng góp 6 thành viên
 
-Module Owner chịu trách nhiệm theo dõi và nghiệm thu module, không mặc định là người viết toàn bộ code. Phân công Sprint 5 lấy từ `sprints.md`; công việc thực tế của Nam có hồ sơ commit, các thành viên khác ghi nhận theo trạng thái task lịch sử, chưa xác minh tác giả commit hoặc nghiệm thu riêng.
+Module Owner chịu trách nhiệm theo dõi và nghiệm thu module, không mặc định là người viết toàn bộ code. Phân công lấy từ sprints.md. Theo xác nhận trưởng nhóm ngày 02/12/2026, toàn bộ task cá nhân Sprint 5 đã hoàn thành; số DONE dưới đây là tiến độ task, không thay thế trạng thái nghiệm thu UC.
 
 | Thành viên | Module Owner | Backend/AI được giao (UC) | Web được giao (UC) | Mobile được giao (UC) | Sprint 5 DONE / tổng task |
 | --- | --- | --- | --- | --- | ---: |
-| Nam Nguyễn | M01, M03, M09 | 11, 12, 13, 14, 15, 16, 21, 22, 26, 27, 41 | — | — | 8/9 |
-| Hà Đức Bình | M06, M10 | 09, 19, 20, 24, 25, 29, 31, 32, 33, 28 (AI/VERIFY) | — | — | 3/6 DONE, 3/6 IN REVIEW (FPC-102/104/127 DONE; FPC-106/129/131 IN REVIEW) |
+| Nam Nguyễn | M01, M03, M09 | 11, 12, 13, 14, 15, 16, 21, 22, 26, 27, 41 | — | — | 9/9 |
+| Hà Đức Bình | M06, M10 | 09, 19, 20, 24, 25, 29, 31, 32, 33, 28 (AI/VERIFY) | — | — | 6/6 |
 | Vĩ Nguyễn | M11 | — | 06, 07, 08, 09, 10, 11, 12, 13, 14, 19, 20, 21, 22, 26, 27, 28 | — | 8/8 |
 | Phạm Tiến Thành Nhân | M07, M08 | — | 15, 16, 17, 24, 25, 29, 30, 31, 32, 33, 43 | — | 6/6 |
 | Dương Nguyễn | M05 | 17, 34, 37, 39, 43 | 34, 37, 39, 41 | 34, 37, 39, 41, 43 | 12/12 |
-| Huỳnh Trần Gia Bảo | M02, M04 | 06, 07, 08, 10, 35, 36, 38, 42 | 35, 36, 38, 42 | 06, 07, 08, 21, 35, 36, 38, 42 | 4/13 DONE , 7/13 IN REVIEW |
+| Huỳnh Trần Gia Bảo | M02, M04 | 06, 07, 08, 10, 35, 36, 38, 42 | 35, 36, 38, 42 | 06, 07, 08, 21, 35, 36, 38, 42 | 13/13 |
 
 Ghi nhận bổ sung — Vĩ Nguyễn (M11): đã hoàn thành 8/8 FPC Sprint 5 được giao, gồm FPC-081, FPC-084, FPC-094, FPC-103, FPC-110, FPC-111, FPC-126 và FPC-128. UC-28 Toàn luồng được đánh giá DONE sau khi tích hợp dashboard thống kê và xuất báo cáo.
 
@@ -50,7 +50,7 @@ Ghi nhận bổ sung — Vĩ Nguyễn (M11): đã hoàn thành 8/8 FPC Sprint 5 
 
 Phân định UC-01–05 theo xác nhận cập nhật của trưởng nhóm ngày 26/11/2026; hồ sơ commit cá nhân của Nam vẫn lưu riêng. Không cộng lặp UC chung vào tổng dự án.
 
-### Ghi nhận điều phối và trách nhiệm Sprint 5 — 26/11/2026
+### Ghi nhận điều phối và trách nhiệm Sprint 5 — 02/12/2026
 
 ![Trao đổi và bảng phân công Sprint 5](evidence/sprint-5-assignment-chat.png)
 
@@ -228,15 +228,21 @@ Không có UC riêng. Nghiệm thu kỹ thuật tại mục 4.
 | UC-10 | Admin tra cứu nhật ký thao tác nhạy cảm. Kiểm tra người thực hiện, thời điểm, hành động, dữ liệu cũ/mới và lý do. (BR-18, CR-04) |
 | UC-28 | Organizer xem thống kê DB theo cuộc thi/hạng mục và xuất báo cáo. Kiểm tra AI chỉ nhận số liệu tổng hợp không định danh và số liệu/xuất vẫn dùng được khi AI lỗi. (SRS §3) |
 
+### Theo dõi sai khác route và SRS — FPC-133
+
+- FPC-130 đã đồng bộ 139 operation mounted và 6 operation planned với Hono/OpenAPI.
+- Chưa nghiệm thu toàn bộ: đăng ký chưa kiểm tra cửa sổ thời gian BR-08; GET registrations chưa giới hạn Organizer theo quyền sở hữu; AI scan chưa giới hạn Organizer theo quyền sở hữu; frame logbook đang áp giới hạn theo format trái với SRS BR-23.
+- Giữ FPC-133 ở TODO đến khi xử lý các sai khác và chạy nghiệm thu 43 UC cùng 5 core flows. Các trạng thái task cá nhân Sprint 5 vẫn 54/54 DONE theo xác nhận trưởng nhóm.
+
 ## 4. Nghiệm thu kỹ thuật và AI
 
 | Task | Owner / người thực hiện | Trạng thái | Còn lại |
 | --- | --- | --- | --- |
-| FPC-129 | Bình | TODO | Ảnh thật, AI Analytics, worker và xử lý lỗi; chưa có Precision/Recall/F1/Accuracy. |
-| FPC-130 | Nam | TODO | Ma trận API contract, quyền, validation và tích hợp client. |
-| FPC-131 | Bình | TODO | Schema, registration/frame, migration, storage cloud, concurrency. |
-| FPC-132 | Nam | IN REVIEW | Email/proof/retry/audit có E1/E3; còn client, audit đọc và ca đồng điểm. |
-| FPC-134 | Nam | IN REVIEW | Seed/smoke có E2; còn registration/frame. |
+| FPC-129 | Bình | DONE | Hoàn tất theo xác nhận trưởng nhóm ngày 02/12/2026; checklist chưa đính kèm bảng metric ảnh thật/AI. |
+| FPC-130 | Nam | DONE | Đã đối chiếu OpenAPI với route Hono, cập nhật DTO, quyền, validation và đánh dấu trạng thái mount. |
+| FPC-131 | Bình | DONE | Hoàn tất theo xác nhận trưởng nhóm ngày 02/12/2026; database trong apps/api/.env có đủ bảng registration/frame và các cột logbook sau migration. |
+| FPC-132 | Nam | DONE | Email/proof/retry/audit dùng chung có E1/E3; client/audit đọc/đồng điểm thuộc các task khác. |
+| FPC-134 | Nam | DONE | Seed/smoke có E2; fixture demo hiện không có trong database cấu hình (0 registration/0 submission cho ID fixture khi kiểm tra ngày 02/12). |
 | FPC-133 | Cả nhóm | TODO | Nghiệm thu 43 UC và 5 core flows. |
 
 ### Bằng chứng kiểm thử
@@ -296,6 +302,25 @@ Chỉ cộng 43 hàng UC ở mục 3. Các mục kỹ thuật không cộng thê
 
 Theo Module 01, access token 15 phút và refresh token 7 ngày. Hai route BFF `/api/auth/me` và `/api/auth/session` nay dùng chung một lần rotation khi nhận đồng thời cùng refresh token trong một process Web. Mỗi response tự cập nhật cookie của request tương ứng. Backend vẫn từ chối token đã thu hồi. Lỗi kết nối/service trả 502 thay vì bị nuốt và đổi thành “Not authenticated”. TypeScript Web đạt; 2 test với 6 assertions đạt cho gộp request đồng thời và phân biệt lỗi dịch vụ/token hết hạn. Chưa xác nhận phiên trong ảnh với DB hoặc trình duyệt của người dùng. Cơ chế gộp request hiện chỉ áp dụng trong cùng process Web.
 
+
+### Seed checklist chấm thi 5 → 3 — 27/11/2026
+
+- Lệnh: `bun --filter api db:seed:judging` (chạy thủ công, không tự tạo lại tiến độ khi API khởi động).
+- Đã chạy trên database `cinegen_demo` lấy từ `apps/api/.env`. Cuộc thi `CINEGEN · Test chấm thi 5 → 3`, ID `de000000-0000-4000-8000-000000000001`.
+- Tái sử dụng Organizer `organizer.test@example.com`, Judge `lifecycle.j1@example.com`, `lifecycle.j2@example.com`, Participant `participant.test@example.com` và `participant.demo{2..5}@example.com`. Đã xác minh mật khẩu demo hiện tại `password123`, không đổi mật khẩu hoặc thông tin tài khoản.
+- Tại lần chạy seed ngày 27/11: một hạng mục, bốn tiêu chí 25% (tổng 1.0000), năm đăng ký/năm bài APPROVED/năm metadata kèm roll và frame. R1 đang mở, chọn ba bài; R2 chưa mở, chung khảo. Hai Judge được phân công cả hai vòng. Không có điểm giả lập để người kiểm thử tự chấm. Kiểm tra lại database cấu hình ngày 02/12 cho thấy fixture này hiện không tồn tại (0 đăng ký/0 bài); chưa chạy lại seed.
+- Lịch tương đối lúc khởi tạo: R1 từ -2 đến +14 ngày; R2 từ +15 đến +30 ngày (12/12–27/12/2026 ở lần chạy này). Muốn test chuyển vòng ngay cần điều chỉnh lịch R2 phù hợp sau khi chốt R1; seed không bỏ kiểm tra cửa sổ thời gian của service.
+- Ảnh tái sử dụng file fixture JPEG local, đã đọc lại qua storage service và xác minh cạnh ngắn ≥2000 px. File đối chứng dùng lại ảnh fixture để mô phỏng trạng thái verified; không phải âm bản/contact sheet thật. Moderation log và mô tả cuộc thi ghi rõ giới hạn này. Không chạy AI hay khẳng định xác minh tác phẩm thực tế.
+- Khởi động R1 qua `startJudgingRound` thật; `getAssignedSubmissions` trả năm bài cho mỗi Judge. Chạy seed lần hai vẫn năm bài, giữ tiến độ. Kiểm tra trực tiếp DB ngày 27/11: năm Participant, năm proof verified, hai assignment mỗi vòng, R1 started/unlocked, R2 unstarted/unlocked. Ngày 02/12 xác nhận schema vẫn có bảng registration/frame và cột logbook; fixture không còn trong DB. TypeScript API đạt.
+- Phát hiện schema code chưa có migration cho `contest_registrations`/`frame_logs` và film logbook mới. Migration `0008_salty_human_cannonball.sql` đã áp dụng thành công trên database cấu hình ngày 27/11: giữ tên phim/ISO cũ bằng rename, điền ISO thực tế từ ISO cũ và ngày load còn thiếu từ ngày tạo UTC, thêm các bảng/cột/index/FK. Không xóa bản ghi. Seed acceptance đã cập nhật theo schema film roll mới để TypeScript đạt. Kiểm tra bổ sung ngày 02/12 trên đúng database `cinegen_demo`: bảng registration/frame và cột logbook tồn tại; fixture demo chấm thi hiện không có (0 đăng ký/0 submission cho ID fixture).
+
+### UC-16 · Tên giám khảo trong phân công — 27/11/2026
+
+Xác định phạm vi: backend Nam (commit `7157fd0`, Hoang Nam, FPC-085); Web Nhân (commit `5e49e4d`, XDamDaddyX, FPC-86; khớp bảng phân công Sprint 5). Web Judges gọi API thật để lấy cuộc thi, hạng mục, vòng và phân công; POST phân công thật. Không dùng mock trong trang này. `—`, UUID hạng mục và `ASSIGNED` là các giá trị dự phòng ở UI; lỗi tải bị biến thành danh sách rỗng. UI vẫn yêu cầu nhập Judge UUID, không đọc trạng thái vòng để vô hiệu hóa phân công.
+
+Theo yêu cầu chỉ sửa backend của Nam: bổ sung `judgeName`, `judgeEmail`, `categoryName` từ DB vào GET phân công theo vòng, giữ các ID cũ, cập nhật hợp đồng Module 09/OpenAPI bằng DTO `RoundJudgeDetails` cho GET. Không thay đổi POST hoặc Web; không bỏ khóa phân công sau khi mở vòng. Liên hệ UC-16, BR-02/20/21; tên/email chỉ trả qua route Organizer sở hữu cuộc thi, không qua DTO Judge ẩn danh.
+
+Xác minh trên DB cấu hình trong `.env`: service trả đủ hai giám khảo với tên/email/hạng mục ở cả R1/R2; Organizer khác bị 403. TypeScript API đạt. Chưa kiểm tra lại trình duyệt hoặc response HTTP từ process API đang chạy của người dùng.
 
 ### Portal contest list and navigation — 2026-11-28
 - UC-11/12/15/17/24; BR-02/08: display existing contest DTO fields in a responsive, horizontally scrollable table with registration, submission, judging and publication milestones, code/theme where present, Vietnamese statuses and shared shadcn buttons. No business rules or API changes.

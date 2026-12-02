@@ -251,8 +251,10 @@ export async function seedAcceptance() {
       ].map(([roll, owner]) => ({
         id: ids[roll as Alias],
         userId: ids[owner as Alias],
-        filmStock: "Kodak Portra 400",
-        iso: 400,
+        customFilmName: "Kodak Portra 400",
+        isoRated: 400,
+        isoShot: 400,
+        loadDate: closed.startAt.toISOString().slice(0, 10),
         format: "135",
       })),
     );

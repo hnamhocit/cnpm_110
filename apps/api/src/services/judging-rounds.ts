@@ -82,8 +82,17 @@ export function saveJudgingRound(contestId: string, ownerId: string, input: Part
 }
 
 function activeJudges(tx: Transaction, contestId: string, roundId: string) {
-  return tx.select({ id: contestJudges.id, categoryId: contestJudges.categoryId, judgeId: contestJudges.judgeId, roundId: contestJudges.roundId })
+  return tx.select({
+    id: contestJudges.id,
+    categoryId: contestJudges.categoryId,
+    categoryName: categories.name,
+    judgeId: contestJudges.judgeId,
+    judgeName: users.fullName,
+    judgeEmail: users.email,
+    roundId: contestJudges.roundId,
+  })
     .from(contestJudges)
+    .innerJoin(categories, and(eq(categories.id, contestJudges.categoryId), eq(categories.contestId, contestJudges.contestId)))
     .innerJoin(users, and(eq(users.id, contestJudges.judgeId), eq(users.isActive, true), eq(users.isBanned, false)))
     .innerJoin(userRoles, eq(userRoles.userId, users.id))
     .innerJoin(roles, and(eq(roles.id, userRoles.roleId), eq(roles.name, "Judge")))
