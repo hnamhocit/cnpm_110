@@ -1,9 +1,6 @@
 import {
   ArrowLeft,
-  Award,
   Calendar,
-  ClipboardCheck,
-  ExternalLink,
   Film,
   Layers,
   Settings,
@@ -11,7 +8,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -21,7 +17,7 @@ import {
 } from "@/components/ui/card";
 import { formatContestDate } from "@/lib/contest-utils";
 import { API_INTERNAL_URL } from "@/lib/server-api";
-import { ContestStatusActions } from "./status-actions";
+import { ContestHeaderActions } from "./header-actions";
 
 type ContestDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -37,6 +33,9 @@ type ContestData = {
   endAt?: string | null;
   status: string;
   created_at: string;
+  createdAt?: string | null;
+  theme?: string | null;
+  rules?: string | null;
 };
 
 async function getContest(id: string): Promise<ContestData | null> {
@@ -58,6 +57,11 @@ const STATUS_STYLES: Record<string, string> = {
   draft: "bg-amber-100 text-amber-700 border-amber-200",
   completed: "bg-gray-100 text-gray-700 border-gray-200",
   cancelled: "bg-red-100 text-red-700 border-red-200",
+  scheduled: "bg-blue-100 text-blue-700 border-blue-200",
+  verifying: "bg-amber-100 text-amber-700 border-amber-200",
+  in_judging: "bg-purple-100 text-purple-700 border-purple-200",
+  results_published: "bg-green-100 text-green-700 border-green-200",
+  archived: "bg-gray-100 text-gray-700 border-gray-200",
 };
 
 export default async function PortalContestOverviewPage({
@@ -75,12 +79,21 @@ export default async function PortalContestOverviewPage({
     status === "published" || status === "results_published";
   const statusBadgeClass =
     STATUS_STYLES[status] ?? "bg-blue-100 text-blue-700 border-blue-200";
+  const description =
+    contest.description?.trim() ||
+    [
+      contest.theme?.trim() ? `Chủ đề: ${contest.theme.trim()}` : "",
+      contest.rules?.trim() ? `Thể lệ: ${contest.rules.trim()}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n") ||
+    "";
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* Navigation Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-5">
-        <div>
+      <div className="flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <Link
             href="/portal/contests"
             className="inline-flex items-center text-xs text-gray-500 hover:text-black mb-2"
@@ -88,66 +101,22 @@ export default async function PortalContestOverviewPage({
             <ArrowLeft className="w-3.5 h-3.5 mr-1" /> Quay lại danh sách cuộc
             thi
           </Link>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-              {contest.name}
-            </h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 break-words">
+            {contest.name}
             <span
-              className={`px-2.5 py-0.5 text-xs rounded-full font-semibold border ${statusBadgeClass}`}
+              className={`ml-2 inline-flex align-middle whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadgeClass}`}
             >
               {status.toUpperCase()}
             </span>
-          </div>
+          </h1>
           <p className="text-xs text-gray-400 mt-1">Mã UUID: {contest.id}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <ContestStatusActions
-            contestId={contest.id}
-            currentStatus={contest.status}
-          />
-          <Link href={`/portal/contests/scoreboard?contestId=${contest.id}`}>
-            <Button variant="outline" size="sm" className="text-xs">
-              <Layers className="w-3.5 h-3.5 mr-1.5" /> Bảng điểm
-            </Button>
-          </Link>
-          {resultsPublished && (
-            <Link href={`/contests/${contest.id}/results`}>
-              <Button variant="outline" size="sm" className="text-xs">
-                <Award className="w-3.5 h-3.5 mr-1.5" /> Kết quả chính thức
-              </Button>
-            </Link>
-          )}
-          <Link href={`/portal/contests/${contest.id}/edit`}>
-            <Button variant="outline" size="sm" className="text-xs">
-              <Settings className="w-3.5 h-3.5 mr-1.5" /> Chỉnh sửa cấu hình
-            </Button>
-          </Link>
-          <Link href={`/portal/contests/${contest.id}/categories`}>
-            <Button variant="outline" size="sm" className="text-xs">
-              <Layers className="w-3.5 h-3.5 mr-1.5" /> Hạng mục
-            </Button>
-          </Link>
-          <Link href={`/contests/${contest.id}`} target="_blank">
-            <Button variant="outline" size="sm" className="text-xs">
-              <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> Xem trang công
-              khai
-            </Button>
-          </Link>
-          <Link href={`/portal/contests/${contest.id}/submissions`}>
-            <Button
-              size="sm"
-              className="bg-brand-solid hover:bg-brand-hover text-white text-xs"
-            >
-              <Film className="w-3.5 h-3.5 mr-1.5" /> Quản lý bài dự thi
-            </Button>
-          </Link>
-          <Link href="/portal/contests/judging-progress">
-            <Button variant="outline" size="sm" className="text-xs">
-              <ClipboardCheck className="w-3.5 h-3.5" /> Tiến độ chấm thi
-            </Button>
-          </Link>
-        </div>
+        <ContestHeaderActions
+          contestId={contest.id}
+          currentStatus={contest.status}
+          resultsPublished={resultsPublished}
+        />
       </div>
 
       {/* Quick Action Hub */}
@@ -239,8 +208,7 @@ export default async function PortalContestOverviewPage({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
-              {contest.description ||
-                "Chưa có mô tả chi tiết cho cuộc thi này."}
+              {description || "Chưa có mô tả chi tiết cho cuộc thi này."}
             </CardContent>
           </Card>
         </div>
@@ -274,7 +242,7 @@ export default async function PortalContestOverviewPage({
                 <div className="flex items-center justify-between text-gray-500">
                   <span>Ngày khởi tạo:</span>
                   <span className="font-medium text-gray-700">
-                    {formatContestDate(contest.created_at)}
+                    {formatContestDate(contest.created_at ?? contest.createdAt)}
                   </span>
                 </div>
               </div>

@@ -92,7 +92,7 @@ Mã FPC là mã công việc nội bộ, đánh số liên tục; không phải 
 | FPC-067 | Backend | Xử lý đồng điểm | Hà Đức Bình | DONE |
 | FPC-068 | Web | Màn theo dõi tiến độ chấm của từng giám khảo | Vĩ Nguyễn | DONE |
 | FPC-069 | Web | Bảng điểm tổng hợp cập nhật cho Organizer | Vĩ Nguyễn | DONE |
-| FPC-070 | Web | Nhắc giám khảo sắp trễ hạn qua email | Vĩ Nguyễn | TODO |
+| FPC-070 | Web | Nhắc giám khảo sắp trễ hạn qua email | Vĩ Nguyễn | DONE |
 | FPC-071 | Web | Giao diện chấm toàn màn hình | Phạm Tiến Thành Nhân | DONE |
 | FPC-072 | Web | Trình xem ảnh chất lượng cao có zoom và metadata | Phạm Tiến Thành Nhân | DONE |
 | FPC-073 | Web | Thanh trượt chấm từng tiêu chí và nhập nhận xét | Phạm Tiến Thành Nhân | DONE |
@@ -111,7 +111,7 @@ Mã FPC là mã công việc nội bộ, đánh số liên tục; không phải 
 | --- | --- | --- | --- | --- |
 | FPC-080 | Backend | M02 · UC-06–08: Hoàn thiện CRUD và API tra cứu Film Stock, Camera/Lens, Film Lab | Huỳnh Trần Gia Bảo | IN REVIEW |
 | FPC-081 | Web | M02 · UC-06–08: Quản trị Master Data; cài đặt hệ thống theo SRS | Vĩ Nguyễn | DONE |
-| FPC-082 | Mobile | M02 · UC-06–08: Tích hợp danh mục vào form Participant | Huỳnh Trần Gia Bảo | IN REVIEW |
+| FPC-082 | Mobile | M02 · UC-06–08: Tích hợp danh mục vào form Participant | Huỳnh Trần Gia Bảo | DONE |
 | FPC-083 | Backend | M03 · UC-11–14: Tạo/sao chép cuộc thi, timeline, hạng mục, tiêu chí | Nam Nguyễn | DONE |
 | FPC-084 | Web | M03 · UC-11–14: Hoàn thiện và tích hợp form cấu hình | Vĩ Nguyễn | DONE |
 | FPC-085 | Backend | M03 · UC-15–16: Vòng chấm và phân công Judge | Nam Nguyễn | DONE |
@@ -119,9 +119,9 @@ Mã FPC là mã công việc nội bộ, đánh số liên tục; không phải 
 | FPC-087 | Backend | M03 · UC-17,34: API đăng ký hạng mục và danh sách đăng ký | Dương Nguyễn | DONE |
 | FPC-088 | Web | M03 · UC-34: Tìm kiếm, chi tiết và đăng ký cuộc thi | Dương Nguyễn | DONE |
 | FPC-089 | Mobile | M03 · UC-34: Hoàn thiện đăng ký và lưu trạng thái | Dương Nguyễn | DONE |
-| FPC-090 | Backend | M04 · UC-35–36: CRUD cuộn phim, frame, metadata và quyền sở hữu | Huỳnh Trần Gia Bảo | IN REVIEW |
+| FPC-090 | Backend | M04 · UC-35–36: CRUD cuộn phim, frame, metadata và quyền sở hữu | Huỳnh Trần Gia Bảo | DONE |
 | FPC-091 | Web | M04 · UC-35–36: Tích hợp Film Logbook nếu áp dụng theo SRS | Huỳnh Trần Gia Bảo | TODO |
-| FPC-092 | Mobile | M04 · UC-35–36: Quản lý cuộn/frame, nối danh mục | Huỳnh Trần Gia Bảo | IN REVIEW |
+| FPC-092 | Mobile | M04 · UC-35–36: Quản lý cuộn/frame, nối danh mục | Huỳnh Trần Gia Bảo | DONE |
 | FPC-093 | Backend | M05 · UC-21–22: Yêu cầu đối chứng có hạn, xác minh và duyệt bài | Nam Nguyễn | DONE |
 | FPC-094 | Web | M05 · UC-21–22: Tích hợp yêu cầu đối chứng và duyệt bài | Vĩ Nguyễn | DONE |
 | FPC-095 | Mobile | M05 · UC-21: Hiển thị yêu cầu đối chứng và deadline | Huỳnh Trần Gia Bảo | IN REVIEW |
@@ -140,14 +140,14 @@ Mã FPC là mã công việc nội bộ, đánh số liên tục; không phải 
 | FPC-108 | Backend | M08 · UC-26: API công bố kết quả và vinh danh người thắng | Nam Nguyễn | DONE |
 | FPC-109 | Backend | M08 · UC-27: Quản lý triển lãm và preview công khai | Nam Nguyễn | DONE |
 | FPC-110 | Web | M08 · UC-26: Chốt và công bố kết quả theo SRS | Vĩ Nguyễn | DONE |
-| FPC-111 | Web | M08 · UC-27: Quản lý triển lãm và tác phẩm công khai | Vĩ Nguyễn | TODO |
+| FPC-111 | Web | M08 · UC-27: Quản lý triển lãm và tác phẩm công khai | Vĩ Nguyễn | DONE |
 | FPC-112 | Backend | M08 · UC-43: API Public Digital Archive, chi tiết tác phẩm công khai và phân trang | Dương Nguyễn | DONE |
 | FPC-113 | Backend | M08 · UC-41: API kết quả, điểm và nhận xét cá nhân | Nam Nguyễn | DONE |
 | FPC-114 | Backend | M08 · UC-43: Bộ lọc Archive theo film stock, camera và năm | Dương Nguyễn | DONE |
 | FPC-115 | Backend | M08 · UC-43: Index truy vấn kho ảnh | Dương Nguyễn | DONE |
-| FPC-116 | Web | M08 · UC-43: Tích hợp Digital Archive dạng masonry | Phạm Tiến Thành Nhân | IN REVIEW |
-| FPC-117 | Web | M08 · UC-43: Tích hợp chi tiết tác phẩm đạt giải | Phạm Tiến Thành Nhân | IN REVIEW |
-| FPC-118 | Web | M08 · UC-43: Bộ lọc kho ảnh theo phim, định dạng và năm | Phạm Tiến Thành Nhân | IN REVIEW |
+| FPC-116 | Web | M08 · UC-43: Tích hợp Digital Archive dạng masonry | Phạm Tiến Thành Nhân | DONE |
+| FPC-117 | Web | M08 · UC-43: Tích hợp chi tiết tác phẩm đạt giải | Phạm Tiến Thành Nhân | DONE |
+| FPC-118 | Web | M08 · UC-43: Bộ lọc kho ảnh theo phim, định dạng và năm | Phạm Tiến Thành Nhân | DONE |
 | FPC-119 | Web | M08 · UC-41: Kết quả và feedback cá nhân nếu áp dụng theo SRS | Dương Nguyễn | DONE |
 | FPC-120 | Mobile | M08 · UC-41: Hoàn thiện bảng vàng, kết quả và feedback thật | Dương Nguyễn | DONE |
 | FPC-121 | Backend | M08 · UC-42: API portfolio và lịch sử giải thưởng | Huỳnh Trần Gia Bảo | IN REVIEW |
@@ -155,9 +155,9 @@ Mã FPC là mã công việc nội bộ, đánh số liên tục; không phải 
 | FPC-123 | Mobile | M08 · UC-42: Tích hợp portfolio cá nhân và lịch sử giải thưởng | Huỳnh Trần Gia Bảo | IN REVIEW |
 | FPC-124 | Mobile | M08 · UC-43: Tích hợp Digital Archive và bộ lọc | Dương Nguyễn | DONE |
 | FPC-125 | Backend | M11 · UC-10: API tra cứu Audit Log | Huỳnh Trần Gia Bảo | IN REVIEW |
-| FPC-126 | Web | M11 · UC-10: Giao diện tra cứu Audit Log | Vĩ Nguyễn | TODO |
+| FPC-126 | Web | M11 · UC-10: Giao diện tra cứu Audit Log | Vĩ Nguyễn | DONE |
 | FPC-127 | Backend/AI | M11 · UC-28: Kiểm chứng thống kê phim, ISO, lab theo phạm vi SRS; không viết lại Backend đã nghiệm thu | Hà Đức Bình | DONE |
-| FPC-128 | Web | M11 · UC-28: Tích hợp dashboard thống kê và xuất báo cáo | Vĩ Nguyễn | TODO |
+| FPC-128 | Web | M11 · UC-28: Tích hợp dashboard thống kê và xuất báo cáo | Vĩ Nguyễn | DONE |
 | FPC-129 | AI | M06/M11 · UC-09,19,20,28: Kiểm thử ảnh thật, AI Analytics thật và xử lý lỗi | Hà Đức Bình | IN REVIEW |
 | FPC-130 | Lead | M09: Đồng bộ OpenAPI và kiểm soát thay đổi hợp đồng | Nam Nguyễn | TODO |
 | FPC-131 | Backend | M10: Hoàn thiện schema, migration, storage và quyền truy cập theo UC | Hà Đức Bình | IN REVIEW |

@@ -126,15 +126,41 @@ export default function JudgingRoundsPage() {
   }
 
   async function handleSaveRounds() {
+    if (!selectedContest) return;
     setSaving(true);
     setMessage(null);
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     try {
-      await http.put(`/api/v1/contests/${selectedContest}/rounds`, { rounds });
-      setMessage("Đã lưu cấu hình vòng chấm thành công.");
+      for (const round of rounds) {
+        const payload = {
+          name: round.name,
+          position: round.order,
+          advanceCount: round.advanceCount > 0 ? round.advanceCount : null,
+          startAt: round.startDate.includes("T")
+            ? round.startDate
+            : `${round.startDate}T00:00:00.000Z`,
+          deadlineAt: round.endDate.includes("T")
+            ? round.endDate
+            : `${round.endDate}T23:59:59.000Z`,
+        };
+        if (uuidRegex.test(round.id)) {
+          await http.patch(
+            `/api/v1/contests/${selectedContest}/rounds/${round.id}`,
+            payload,
+          );
+        } else {
+          await http.post(`/api/v1/contests/${selectedContest}/rounds`, payload);
+        }
+      }
+      const res = await http.get(`/api/v1/contests/${selectedContest}/rounds`);
+      const items = res.data?.data?.items ?? res.data?.data;
+      if (Array.isArray(items) && items.length > 0) {
+        setRounds(items);
+      }
+      setMessage("Đã lưu cấu hình vòng chấm lên hệ thống thành công.");
     } catch {
-      setMessage(
-        "Đã cập nhật cấu hình vòng chấm (local state — API chưa sẵn sàng).",
-      );
+      setMessage("Không thể lưu cấu hình vòng chấm. Vui lòng kiểm tra kết nối hoặc quyền truy cập.");
     } finally {
       setSaving(false);
     }

@@ -2,8 +2,10 @@
 
 import {
   BarChart3,
+  ChevronDown,
   ClipboardCheck,
   Database,
+  Film,
   LayoutDashboard,
   ScrollText,
   Sparkles,
@@ -15,6 +17,8 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
+import { useCurrentUser } from "@/lib/hooks/use-current-user";
+import { http } from "@/lib/http";
 import Header from "../components/portal/Header";
 
 type MenuItem = {
@@ -27,11 +31,21 @@ type MenuItem = {
 // Các mục điều hướng của Portal
 const menuItems: MenuItem[] = [
   { label: "Dashboard", href: "/portal", icon: LayoutDashboard },
-  { label: "Contests", href: "/portal/contests", icon: Trophy },
-  { label: "Judges", href: "/portal/contests/judges", icon: Users },
-  { label: "Rounds", href: "/portal/contests/rounds", icon: Database },
+  { label: "Reports", href: "/portal/reports", icon: BarChart3 },
   {
-    label: "Registrations",
+    label: "Cấu hình AI",
+    href: "/portal/ai-settings",
+    icon: Sparkles,
+    roles: ["Admin", "Organizer"],
+  },
+];
+
+const contestMenuItems: MenuItem[] = [
+  { label: "Danh sách cuộc thi", href: "/portal/contests", icon: Trophy },
+  { label: "Giám khảo", href: "/portal/contests/judges", icon: Users },
+  { label: "Vòng chấm", href: "/portal/contests/rounds", icon: Database },
+  {
+    label: "Đăng ký tham gia",
     href: "/portal/contests/registrations",
     icon: Users,
   },
@@ -39,13 +53,6 @@ const menuItems: MenuItem[] = [
     label: "Tiến độ chấm thi",
     href: "/portal/contests/judging-progress",
     icon: ClipboardCheck,
-  },
-  { label: "Reports", href: "/portal/reports", icon: BarChart3 },
-  {
-    label: "Cấu hình AI",
-    href: "/portal/ai-settings",
-    icon: Sparkles,
-    roles: ["Admin", "Organizer"],
   },
 ];
 
@@ -67,22 +74,42 @@ type SidebarProps = {
 // Component Sidebar phong cách SaaS hiện đại đồng bộ theme
 function Sidebar({ onClose }: SidebarProps) {
   const pathname = usePathname();
-  const [role, setRole] = useState<string | null>(null);
-
+  const [contestMenu, setContestMenu] = useState<{
+    pathname: string;
+    open: boolean;
+  } | null>(null);
+  const contestsOpen =
+    contestMenu?.pathname === pathname
+      ? contestMenu.open
+      : pathname.startsWith("/portal/contests");
+  const activeContestHref =
+    contestMenuItems
+      .slice(1)
+      .find(
+        (item) =>
+          pathname === item.href || pathname.startsWith(`${item.href}/`),
+      )?.href ??
+    (pathname.startsWith("/portal/contests") ? "/portal/contests" : null);
+  const user = useCurrentUser();
+  const role = user?.role ?? null;
+  const [submissionHref, setSubmissionHref] = useState("/portal/contests");
   useEffect(() => {
+    if (user?.role !== "Organizer") return;
     let active = true;
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { user?: { role?: string | null } } | null) => {
-        if (active) setRole(data?.user?.role ?? null);
+    http
+      .get<{ data?: { items?: { id: string }[] } }>("/api/v1/contests", {
+        params: { page: 1, limit: 1, createdBy: user.id },
       })
-      .catch(() => {
-        if (active) setRole(null);
-      });
+      .then((response) => {
+        const id = response.data.data?.items?.[0]?.id;
+        if (active && id)
+          setSubmissionHref(`/portal/contests/${id}/submissions`);
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?.id, user?.role]);
 
   const isAdmin = role === "Admin";
   const visibleItems = [
@@ -120,22 +147,75 @@ function Sidebar({ onClose }: SidebarProps) {
 
       {/* NAVIGATION LINKS */}
       <nav aria-label="Portal Navigation" className="flex-1 space-y-1">
-        {visibleItems.map((item) => {
+        {visibleItems.slice(0, 1).map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            onClick={onClose}
+            aria-current={pathname === item.href ? "page" : undefined}
+            className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium ${pathname === item.href ? "bg-brand-solid text-white" : "text-slate-300 hover:bg-slate-800/80"}`}
+          >
+            <LayoutDashboard className="h-4 w-4" />
+            {item.label}
+          </Link>
+        ))}
+        <div>
+          <button
+            type="button"
+            aria-expanded={contestsOpen}
+            aria-controls="contest-navigation"
+            onClick={() => setContestMenu({ pathname, open: !contestsOpen })}
+            className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white focus-visible:outline-2 focus-visible:outline-brand-ring"
+          >
+            <Trophy className="h-4 w-4" />
+            <span className="flex-1 text-left">Cuộc thi</span>
+            <ChevronDown
+              className={`h-4 w-4 ${contestsOpen ? "rotate-180" : ""}`}
+            />
+          </button>
+          <div
+            id="contest-navigation"
+            hidden={!contestsOpen}
+            className="ml-5 mt-1 space-y-1 border-l border-slate-700 pl-3"
+          >
+            {[
+              ...contestMenuItems,
+              ...(role === "Organizer"
+                ? [{ label: "Bài dự thi", href: submissionHref, icon: Film }]
+                : []),
+            ].map((item) => {
+              const Icon = item.icon;
+              const isSubmission =
+                /\/portal\/contests\/[^/]+\/submissions(?:\/|$)/.test(pathname);
+              const active =
+                item.label === "Bài dự thi"
+                  ? isSubmission
+                  : activeContestHref === item.href && !isSubmission;
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={onClose}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-brand-ring ${active ? "bg-brand-solid font-semibold text-white" : "text-slate-300 hover:bg-slate-800/80 hover:text-white"}`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+        {visibleItems.slice(1).map((item) => {
           const Icon = item.icon;
           const isActive =
-            item.href === "/portal"
-              ? pathname === "/portal"
-              : item.href === "/portal/contests"
-                ? pathname === "/portal/contests" ||
-                  (pathname.startsWith("/portal/contests/") &&
-                    !pathname.startsWith("/portal/contests/judges") &&
-                    !pathname.startsWith("/portal/contests/judging-progress"))
-                : pathname.startsWith(item.href);
+            pathname === item.href || pathname.startsWith(`${item.href}/`);
 
           return (
             <Link
-              key={item.href}
+              key={item.label}
               href={item.href}
+              aria-current={isActive ? "page" : undefined}
               onClick={onClose}
               className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                 isActive

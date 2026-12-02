@@ -16,6 +16,8 @@ interface CategoryOption {
 interface RoundOption {
   id: string;
   name: string;
+  startedAt?: string | null;
+  lockedAt?: string | null;
 }
 
 interface AssignedJudge {
@@ -27,6 +29,8 @@ interface AssignedJudge {
   categoryName?: string;
   roundId: string;
   status?: string;
+  isActive?: boolean;
+  lockedAt?: string | null;
 }
 
 export default function ContestJudgesPage() {
@@ -53,7 +57,9 @@ export default function ContestJudgesPage() {
           setSelectedContest(items[0].id);
         }
       } catch {
-        // Keep empty state if API is unavailable
+        if (active) {
+          setError("Không thể tải danh sách cuộc thi.");
+        }
       }
     }
     loadContests();
@@ -66,32 +72,32 @@ export default function ContestJudgesPage() {
     if (!selectedContest) return;
     let active = true;
     async function loadContestMeta() {
-      try {
-        const [catRes, roundRes] = await Promise.all([
-          http.get(`/api/v1/contests/${selectedContest}/categories`),
-          http.get(`/api/v1/contests/${selectedContest}/rounds`),
-        ]);
-        const catItems = catRes.data?.data?.items ?? catRes.data?.data ?? [];
-        const roundItems =
-          roundRes.data?.data?.items ?? roundRes.data?.data ?? [];
-        if (!active) return;
-        setCategories(Array.isArray(catItems) ? catItems : []);
-        setRounds(Array.isArray(roundItems) ? roundItems : []);
-        if (Array.isArray(catItems) && catItems.length > 0) {
-          setSelectedCategory(catItems[0].id);
-        } else {
-          setSelectedCategory("");
-        }
-        if (Array.isArray(roundItems) && roundItems.length > 0) {
-          setSelectedRound(roundItems[0].id);
-        } else {
-          setSelectedRound("");
-        }
-      } catch {
-        if (active) {
-          setCategories([]);
-          setRounds([]);
-        }
+      setError(null);
+      const [catResult, roundResult] = await Promise.allSettled([
+        http.get(`/api/v1/contests/${selectedContest}/categories`),
+        http.get(`/api/v1/contests/${selectedContest}/rounds`),
+      ]);
+      if (!active) return;
+
+      const catItems =
+        catResult.status === "fulfilled"
+          ? (catResult.value.data?.data?.items ?? catResult.value.data?.data ?? [])
+          : [];
+      const roundItems =
+        roundResult.status === "fulfilled"
+          ? (roundResult.value.data?.data?.items ?? roundResult.value.data?.data ?? [])
+          : [];
+
+      const safeCats = Array.isArray(catItems) ? catItems : [];
+      const safeRounds = Array.isArray(roundItems) ? roundItems : [];
+
+      setCategories(safeCats);
+      setRounds(safeRounds);
+      setSelectedCategory(safeCats.length > 0 ? safeCats[0].id : "");
+      setSelectedRound(safeRounds.length > 0 ? safeRounds[0].id : "");
+
+      if (catResult.status === "rejected" && roundResult.status === "rejected") {
+        setError("Không thể tải vòng chấm và hạng mục của cuộc thi.");
       }
     }
     loadContestMeta();
@@ -116,7 +122,10 @@ export default function ContestJudgesPage() {
           setAssignedJudges(Array.isArray(items) ? items : []);
         }
       } catch {
-        if (active) setAssignedJudges([]);
+        if (active) {
+          setAssignedJudges([]);
+          setError("Không thể tải danh sách giám khảo của vòng này.");
+        }
       }
     }
     loadRoundJudges();
@@ -256,10 +265,21 @@ export default function ContestJudgesPage() {
 
         <button
           type="submit"
-          disabled={submitting}
-          className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+          disabled={
+            submitting ||
+            Boolean(
+              rounds.find((r) => r.id === selectedRound)?.startedAt ||
+                rounds.find((r) => r.id === selectedRound)?.lockedAt,
+            )
+          }
+          className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {submitting ? "Đang phân công..." : "Phân công Giám khảo"}
+          {submitting
+            ? "Đang phân công..."
+            : rounds.find((r) => r.id === selectedRound)?.startedAt ||
+                rounds.find((r) => r.id === selectedRound)?.lockedAt
+              ? "Vòng đã mở/khóa"
+              : "Phân công Giám khảo"}
         </button>
       </form>
 
@@ -281,11 +301,18 @@ export default function ContestJudgesPage() {
                   {item.judgeName ?? item.judgeEmail ?? "—"}
                 </td>
                 <td className="px-4 py-3">
-                  {item.categoryName ?? item.categoryId}
+                  {item.categoryName ??
+                    categories.find((c) => c.id === item.categoryId)?.name ??
+                    item.categoryId}
                 </td>
                 <td className="px-4 py-3">
                   <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-700">
-                    {item.status ?? "ASSIGNED"}
+                    {item.status ??
+                      (item.lockedAt
+                        ? "LOCKED"
+                        : item.isActive === false
+                          ? "INACTIVE"
+                          : "ACTIVE")}
                   </span>
                 </td>
               </tr>
