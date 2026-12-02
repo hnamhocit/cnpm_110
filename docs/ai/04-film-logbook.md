@@ -10,7 +10,7 @@
 
 ## Phạm vi nghiệm thu và trạng thái hiện tại
 
-UC-35–36 cần quản lý cuộn và frame của chính Participant, kiểm tra giới hạn vật lý theo BR-23 và tự đồng bộ Mobile khi có mạng. Hiện có bảng cuộn phim và form metadata trong luồng nộp bài. API Logbook còn dự kiến. Nghiệm thu tạo cuộn và frame khi offline, mở lại app, đồng bộ khi có mạng và thử lại sau lỗi mà không sinh bản ghi trùng. Cần thống nhất hợp đồng đồng bộ và xử lý xung đột trước khi triển khai. Kết quả đồng bộ cung cấp dữ liệu cho UC-37 ở [Module 05](05-submission-and-proof.md).
+API Logbook đã mount dưới /api/v1/film-rolls với CRUD cuộn/frame và kiểm tra quyền sở hữu. SRS BR-23 chỉ yêu cầu số frame là số nguyên dương, duy nhất trong cùng cuộn, không áp giới hạn cố định theo khổ; validator hiện vẫn áp mức trần theo format và có thể trả 422. Đây là sai khác cần xử lý trước nghiệm thu UC-36. Đồng bộ offline Mobile, mở lại app và retry không tạo trùng vẫn cần nghiệm thu riêng. Dữ liệu Logbook cung cấp cho UC-37 ở Module 05.
 
 
 > **Module Name**: Personal Film Roll & Frame Logbook (Quản lý Sổ tay Cuộn phim & Khung hình Cá nhân)  

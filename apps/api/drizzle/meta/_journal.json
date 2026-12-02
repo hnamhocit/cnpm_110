@@ -57,6 +57,13 @@
       "when": 1795691476921,
       "tag": "0006_woozy_miss_america",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795785494699,
+      "tag": "0008_salty_human_cannonball",
+      "breakpoints": true
     }
   ]
 }

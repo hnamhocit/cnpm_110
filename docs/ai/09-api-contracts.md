@@ -2,7 +2,13 @@
 
 ## Phạm vi theo SRS hiện hành
 
-**Hợp đồng hiện hành.** Đối chiếu [OpenAPI](../openapi.yaml) và [route Hono](../../apps/api/src/index.ts) trước khi tích hợp client. `mounted` cho route đã đăng ký và `planned` cho hợp đồng chưa triển khai. FPC-083 chốt hợp đồng UC-11–14 ở mục 4.7. Đăng ký hạng mục và khóa/chuyển vòng thuộc các hợp đồng UC-15/25 và UC-17/34. UC-28 đã có GET/POST `/api/v1/contests/{id}/analytics`. Các DTO/trạng thái kỹ thuật bên dưới có thể còn phản ánh phiên bản cũ.
+**Hợp đồng hiện hành.** Đối chiếu OpenAPI và route Hono trước khi tích hợp client. mounted cho operation đã đăng ký trong router; planned cho hợp đồng chưa có route. UC-11–14, UC-15–17/25/34, UC-28 và các route catalog, logbook, audit đã được ghi nhận ở OpenAPI. Các phần sau heading lịch sử vẫn cần đối chiếu SRS trước khi dùng.
+
+### FPC-130 · Đối chiếu OpenAPI và route mount — 02/12/2026
+
+Đối chiếu docs/openapi.yaml với route registration trong apps/api/src/index.ts và các router con: 139 operation được đánh dấu mounted khớp đủ 139 method/path đã mount; 6 operation planned chưa có route. Có contract cho UC-06–08 (catalog), UC-10 (audit), UC-35–36 (logbook), AI threshold/scan, đăng ký, theo dõi/chốt vòng, sửa/rút bài. Các request/response DTO mới ghi rõ field, quyền và giới hạn validation đang có.
+
+Các sai khác nghiệp vụ phát hiện trong lần đối chiếu, được giữ lại để nghiệm thu FPC-133: (1) service đăng ký chưa kiểm tra cửa sổ thời gian BR-08; (2) GET registrations nhận userId nhưng chưa kiểm tra Organizer sở hữu cuộc thi; (3) route quét AI chỉ kiểm tra vai trò Admin/Organizer, chưa kiểm tra quyền sở hữu cuộc thi/bài; (4) logbook validator áp giới hạn frame theo format dù SRS BR-23 không đặt giới hạn cố định. Không đánh dấu các sai khác này là đạt chỉ vì operation đã mount.
 
 ## Thiết kế trước lần cập nhật SRS
 
@@ -627,7 +633,9 @@ Các endpoint hiện được khai báo trong OpenAPI gồm `/contests` và `/co
 
 **UC-15–16 (FPC-085).** Organizer sở hữu cuộc thi dùng `GET/POST /contests/{id}/rounds` và `PATCH /contests/{id}/rounds/{roundId}`. Cấu hình gồm `name`, `position`, `startAt`, `deadlineAt`, `advanceCount` (null cho vòng cuối), `requiredJudges` (mặc định 1 trên mỗi hạng mục). Các vòng nằm trong cửa sổ chấm của cuộc thi và có thứ tự thời gian không chồng lấn. Vòng đã khóa giữ nguyên cấu hình.
 
-`POST /contests/{id}/judges` nhận `roundId`, `categoryId` và `judgeId`. `GET /contests/{id}/rounds/{roundId}/judges` đọc phân công hiệu lực. `POST /contests/{id}/rounds/{roundId}/start` kiểm tra thời hạn, vòng trước đã khóa và đủ Judge hoạt động theo BR-20. Phân công bị đóng băng khi vòng bắt đầu. Điểm và phiếu khóa của Judge được gắn vòng theo phân công đang chạy. BR-21 chặn Judge có bài dự thi cùng cuộc thi. Đăng ký áp dụng quy tắc tương ứng khi triển khai FPC-087; chốt và chọn bài đi tiếp thuộc FPC-104.
+POST /contests/{id}/judges nhận roundId, categoryId và judgeId. GET /contests/{id}/rounds/{roundId}/judges đọc phân công hiệu lực. POST /contests/{id}/rounds/{roundId}/start kiểm tra thời hạn, vòng trước đã khóa và đủ Judge hoạt động theo BR-20. Phân công bị đóng băng khi vòng bắt đầu. Điểm và phiếu khóa của Judge được gắn vòng theo phân công đang chạy. BR-21 chặn Judge có bài dự thi cùng cuộc thi. Đăng ký dùng POST /contests/{id}/register; Organizer tra cứu bằng GET /contests/{id}/registrations. Các yêu cầu BR-08/21 thuộc hợp đồng hiện hành; sai khác triển khai được ghi ở phần FPC-130 trên. Tiến độ/chốt vòng có GET /contests/{id}/judging-progress và POST /contests/{id}/close-judging.
+
+`GET /contests/{id}/rounds/{roundId}/judges` trả mảng gồm `id`, `roundId`, `categoryId`, `judgeId`, `judgeName`, `judgeEmail`, `categoryName`. Các tên/email lấy trực tiếp từ dữ liệu User/Category, chỉ Organizer sở hữu cuộc thi được truy cập; đây không phải DTO chấm ẩn danh của Judge. Response không có trường `status`; trạng thái vòng đọc từ `startedAt`/`lockedAt` của API vòng chấm. Response POST phân công giữ hợp đồng `RoundJudge` hiện có.
 
 #### 4.7.2. Create Contest Request DTO
 
@@ -1415,7 +1423,7 @@ Các chức năng chính bao gồm:
 
 - Get Processing Status – Kiểm tra trạng thái xử lý ảnh.
 
-**Implementation Status:** UC-26, UC-27 và UC-41 đã mount Backend (xem [Module 08](08-archive-and-exhibition.md#phạm-vi-nghiệm-thu-và-trạng-thái-hiện-tại)). Các DTO trong mục này vẫn mang tính mô tả và cần đồng bộ với [OpenAPI](../openapi.yaml) theo FPC-130 trước khi client tích hợp. UC-43 có route công khai `GET /api/v1/exhibitions`, `GET /api/v1/exhibitions/{id}` và `GET /api/v1/exhibitions/{id}/image`; bộ lọc nâng cao và index truy vấn thuộc FPC-112/114/115.
+**Implementation Status:** UC-26, UC-27 và UC-41 đã mount Backend (xem [Module 08](08-archive-and-exhibition.md#phạm-vi-nghiệm-thu-và-trạng-thái-hiện-tại)). OpenAPI có operation tương ứng; các DTO trong mục này vẫn cần đối chiếu response runtime trước tích hợp client. UC-43 có route công khai
 
 #### 4.9.2. Publish Official Results DTO
 
