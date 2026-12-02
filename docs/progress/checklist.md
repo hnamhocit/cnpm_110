@@ -231,7 +231,11 @@ Không có UC riêng. Nghiệm thu kỹ thuật tại mục 4.
 ### Theo dõi sai khác route và SRS — FPC-133
 
 - FPC-130 đã đồng bộ 139 operation mounted và 6 operation planned với Hono/OpenAPI.
-- Chưa nghiệm thu toàn bộ: đăng ký chưa kiểm tra cửa sổ thời gian BR-08; GET registrations chưa giới hạn Organizer theo quyền sở hữu; AI scan chưa giới hạn Organizer theo quyền sở hữu; frame logbook đang áp giới hạn theo format trái với SRS BR-23.
+- UC-17 · Backend (phân công Dương): `GET registrations` chưa xác minh Organizer sở hữu cuộc thi; `userId` truyền vào service không được dùng để giới hạn truy cập.
+- UC-34 · Backend (phân công Dương): đăng ký chưa kiểm tra cửa sổ thời gian BR-08.
+- UC-19–20 · Backend/AI (Bình), Web (Vĩ): scan chỉ kiểm tra role, chưa xác minh Organizer sở hữu bài/cuộc thi. Luồng AI còn lệch SRS ở hàng đợi PostgreSQL thay vì Redis, nhánh cosine ≥92%, cảnh báo lệch hạng mục và giữ bài rủi ro cao tới khi được xác minh.
+- UC-36 · Backend (phân công Bảo): validator áp giới hạn frame theo khổ phim, trái BR-23 hiện hành.
+- UC-37 · Web/Mobile (phân công Dương): form nộp bài nhập metadata thủ công, chưa liên kết Logbook và danh mục Film Stock/Camera/Lab.
 - Giữ FPC-133 ở TODO đến khi xử lý các sai khác và chạy nghiệm thu 43 UC cùng 5 core flows. Các trạng thái task cá nhân Sprint 5 vẫn 54/54 DONE theo xác nhận trưởng nhóm.
 
 ## 4. Nghiệm thu kỹ thuật và AI
@@ -246,28 +250,6 @@ Không có UC riêng. Nghiệm thu kỹ thuật tại mục 4.
 | FPC-133 | Cả nhóm | TODO | Nghiệm thu 43 UC và 5 core flows. |
 
 ### Bằng chứng kiểm thử
-
-#### Bộ dữ liệu Lifecycle — 27/11/2026
-
-Phục vụ UC-11–17/34 (BR-08/15/20/21), tách biệt bộ Acceptance dùng cho công bố kết quả/triển lãm. ID cố định xuất từ `lifecycleIds` trong [seed-lifecycle.ts](../../apps/api/src/db/seed/lifecycle.ts).
-
-| Mã | Dữ liệu |
-| --- | --- |
-| O1, O2 | Hai Organizer; O1 quản lý C1/C2/C3, O2 không có quyền quản lý C1 |
-| J1, J2 | Hai Judge được phân công CAT1 trong cả R1 và R2 |
-| P1, P2 | Hai Participant chưa đăng ký, sẵn sàng thử luồng đăng ký |
-| C1 | OPEN, đang trong hạn đăng ký/nộp bài khi khởi tạo seed |
-| C2 | UNDER_REVIEW, đã hết hạn đăng ký/nộp bài |
-| C3 | DRAFT, lịch trong tương lai |
-| CAT1, CAT2 | Hai hạng mục của C1: hoạt động / vô hiệu hóa |
-| R1, R2 | Sơ khảo và chung khảo cùng C1, chưa bắt đầu/khóa |
-| K1, K2, K3 | Tiêu chí CAT1 có trọng số 40%, 30%, 30% |
-
-Tài khoản: `lifecycle.o1@example.com`, `lifecycle.o2@example.com`, `lifecycle.j1@example.com`, `lifecycle.j2@example.com`, `lifecycle.p1@example.com`, `lifecycle.p2@example.com`; mật khẩu `password123`, đã xác minh email.
-
-Chạy `bun --filter api db:seed:lifecycle` với `DATABASE_URL` trỏ database local đã migrate. Migration/seed thường trên local cũng tự thêm bộ này; nhánh seed Acceptance giữ nguyên, có thể gọi lệnh Lifecycle riêng nếu cần. Chạy lại không ghi đè trạng thái đã thao tác nghiệm thu; lịch tính tương đối tại lần tạo đầu tiên.
-
-Đã kiểm thử trên `cinegen_lifecycle_verify_20261127`: 3 test, 33 assertions đạt trong [lifecycle-seed.integration.test.ts](../../apps/api/tests/lifecycle-seed.integration.test.ts), gồm lịch/trạng thái, tài khoản/vai trò, hạng mục, trọng số, phân công hai vòng và chạy lại không ghi đè. TypeScript API đạt. Đã chạy lại `bun --filter api db:seed:lifecycle` thành công trên `DATABASE_URL` hiện tại trong `apps/api/.env`: bộ Lifecycle đã tồn tại, giữ nguyên dữ liệu. Log in riêng từng tài khoản O1/O2/J1/J2/P1/P2 với vai trò, email, mật khẩu lúc khởi tạo và mục đích sử dụng; đồng thời đọc trạng thái, lịch, hạng mục, vòng và trọng số hiện tại từ database.
 
 | Mã | Bằng chứng | Kết quả gần nhất |
 | --- | --- | --- |
@@ -293,23 +275,3 @@ Chỉ cộng 43 hàng UC ở mục 3. Các mục kỹ thuật không cộng thê
 | Kết luận nghiệm thu | |
 | Ngày kiểm tra | |
 | Chữ ký giảng viên | |
-
-### Sửa metadata migration — 27/11/2026
-
-Đã giải quyết merge conflict trong `_journal.json` và `0006_snapshot.json`. Journal giữ cả migration audit/email và catalog theo thứ tự thời gian, giữ nguyên tên SQL và timestamp. Snapshot hợp nhất catalog với các bảng audit, notification và exhibition. `db:check` đạt, Drizzle đọc được đủ 8 migration. Đã áp dụng migration còn thiếu thành công trên database hiện tại trong `apps/api/.env`, giữ dữ liệu hiện có. Không chạy `db:reset`.
-
-### UC-01 · Refresh phiên Web — 27/11/2026
-
-Theo Module 01, access token 15 phút và refresh token 7 ngày. Hai route BFF `/api/auth/me` và `/api/auth/session` nay dùng chung một lần rotation khi nhận đồng thời cùng refresh token trong một process Web. Mỗi response tự cập nhật cookie của request tương ứng. Backend vẫn từ chối token đã thu hồi. Lỗi kết nối/service trả 502 thay vì bị nuốt và đổi thành “Not authenticated”. TypeScript Web đạt; 2 test với 6 assertions đạt cho gộp request đồng thời và phân biệt lỗi dịch vụ/token hết hạn. Chưa xác nhận phiên trong ảnh với DB hoặc trình duyệt của người dùng. Cơ chế gộp request hiện chỉ áp dụng trong cùng process Web.
-
-
-### Seed checklist chấm thi 5 → 3 — 27/11/2026
-
-- Lệnh: `bun --filter api db:seed:judging` (chạy thủ công, không tự tạo lại tiến độ khi API khởi động).
-- Đã chạy trên database `cinegen_demo` lấy từ `apps/api/.env`. Cuộc thi `CINEGEN · Test chấm thi 5 → 3`, ID `de000000-0000-4000-8000-000000000001`.
-- Tái sử dụng Organizer `organizer.test@example.com`, Judge `lifecycle.j1@example.com`, `lifecycle.j2@example.com`, Participant `participant.test@example.com` và `participant.demo{2..5}@example.com`. Đã xác minh mật khẩu demo hiện tại `password123`, không đổi mật khẩu hoặc thông tin tài khoản.
-- Tại lần chạy seed ngày 27/11: một hạng mục, bốn tiêu chí 25% (tổng 1.0000), năm đăng ký/năm bài APPROVED/năm metadata kèm roll và frame. R1 đang mở, chọn ba bài; R2 chưa mở, chung khảo. Hai Judge được phân công cả hai vòng. Không có điểm giả lập để người kiểm thử tự chấm. Kiểm tra lại database cấu hình ngày 02/12 cho thấy fixture này hiện không tồn tại (0 đăng ký/0 bài); chưa chạy lại seed.
-- Lịch tương đối lúc khởi tạo: R1 từ -2 đến +14 ngày; R2 từ +15 đến +30 ngày (12/12–27/12/2026 ở lần chạy này). Muốn test chuyển vòng ngay cần điều chỉnh lịch R2 phù hợp sau khi chốt R1; seed không bỏ kiểm tra cửa sổ thời gian của service.
-- Ảnh tái sử dụng file fixture JPEG local, đã đọc lại qua storage service và xác minh cạnh ngắn ≥2000 px. File đối chứng dùng lại ảnh fixture để mô phỏng trạng thái verified; không phải âm bản/contact sheet thật. Moderation log và mô tả cuộc thi ghi rõ giới hạn này. Không chạy AI hay khẳng định xác minh tác phẩm thực tế.
-- Khởi động R1 qua `startJudgingRound` thật; `getAssignedSubmissions` trả năm bài cho mỗi Judge. Chạy seed lần hai vẫn năm bài, giữ tiến độ. Kiểm tra trực tiếp DB ngày 27/11: năm Participant, năm proof verified, hai assignment mỗi vòng, R1 started/unlocked, R2 unstarted/unlocked. Ngày 02/12 xác nhận schema vẫn có bảng registration/frame và cột logbook; fixture không còn trong DB. TypeScript API đạt.
-- Phát hiện schema code chưa có migration cho `contest_registrations`/`frame_logs` và film logbook mới. Migration `0008_salty_human_cannonball.sql` đã áp dụng thành công trên database cấu hình ngày 27/11: giữ tên phim/ISO cũ bằng rename, điền ISO thực tế từ ISO cũ và ngày load còn thiếu từ ngày tạo UTC, thêm các bảng/cột/index/FK. Không xóa bản ghi. Seed acceptance đã cập nhật theo schema film roll mới để TypeScript đạt. Kiểm tra bổ sung ngày 02/12 trên đúng database `cinegen_demo`: bảng registration/frame và cột logbook tồn tại; fixture demo chấm thi hiện không có (0 đăng ký/0 submission cho ID fixture).
