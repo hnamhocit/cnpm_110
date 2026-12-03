@@ -101,6 +101,9 @@ class FakeSubmissionRepository implements SubmissionRepository {
     required String submissionId,
     required ImageAttachment proofImage,
   }) async {}
+
+  @override
+  Future<void> withdrawSubmission(String submissionId) async {}
 }
 
 void main() {
